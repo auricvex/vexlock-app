@@ -1,0 +1,7 @@
+# Pinned toolchain: the template is verified against this exact release.
+# No MSRV is claimed at v1 — UniFFI 0.33 declares no `rust-version`, so
+# do not add a `rust-version` to the workspace until a lower toolchain
+# has been verified to build this crate.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]

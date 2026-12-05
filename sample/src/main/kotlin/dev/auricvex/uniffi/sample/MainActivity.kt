@@ -1,0 +1,91 @@
+package dev.auricvex.uniffi.sample
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import dev.auricvex.uniffi.Formality
+import dev.auricvex.uniffi.GreetError
+import dev.auricvex.uniffi.Greeter
+import dev.auricvex.uniffi.greet
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme {
+                GreetingScreen()
+            }
+        }
+    }
+}
+
+@Composable
+fun GreetingScreen() {
+    var name by remember { mutableStateOf("Ade") }
+    var message by remember { mutableStateOf("") }
+    var served by remember { mutableIntStateOf(0) }
+    val greeter = remember { Greeter(Formality.Formal) }
+    // The generated Greeter holds native state; close it when the
+    // screen leaves the composition. The JNA cleaner would reclaim it
+    // anyway, but closing explicitly is the documented pattern.
+    DisposableEffect(Unit) {
+        onDispose { greeter.close() }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("UniFFI sample", style = MaterialTheme.typography.headlineSmall)
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            label = { Text("Name") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Button(onClick = {
+            message = try {
+                greet(name).message
+            } catch (error: GreetError) {
+                "Error: ${error.message}"
+            }
+        }) {
+            Text("Greet (casual)")
+        }
+        Button(onClick = {
+            message = try {
+                val greeting = greeter.greet(name)
+                served = greeter.greetingsServed
+                greeting.message
+            } catch (error: GreetError) {
+                "Error: ${error.message}"
+            }
+        }) {
+            Text("Greet (formal, via Greeter)")
+        }
+        if (message.isNotEmpty()) {
+            Text(message, style = MaterialTheme.typography.bodyLarge)
+        }
+        if (served > 0) {
+            Text("Greetings served: $served")
+        }
+    }
+}

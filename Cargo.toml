@@ -1,0 +1,63 @@
+[workspace]
+resolver = "3"
+members = ["rust/android-uniffi-template"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+# Deliberately false: the UniFFI crate is a cdylib shipped inside an AAR,
+# not a standalone crates.io library. Never flip this to "fix" a publish
+# problem — there is nothing to publish here.
+publish = false
+description = "An Android library template with a Rust core exposed to Kotlin via Mozilla UniFFI."
+authors = ["Ade M Ramdani <auricvex@gmail.com>"]
+repository = "https://github.com/auricvex/android-uniffi-template"
+keywords = ["template", "library", "uniffi", "android"]
+categories = ["development-tools"]
+
+[workspace.dependencies]
+# Every external dependency is declared HERE only, so feature unification
+# stays predictable; the member crate inherits via `name.workspace = true`.
+thiserror = "2.0"
+# Pinned exactly: the runtime and the bindgen binary must be the same
+# UniFFI release, or the generated Kotlin can silently disagree with the
+# .so it talks to. `cli` provides `uniffi::uniffi_bindgen_main()`.
+uniffi = { version = "=0.33.0", features = ["cli"] }
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+
+dbg_macro = "deny"
+expect_used = "deny"
+indexing_slicing = "deny"
+panic = "deny"
+print_stderr = "deny"
+print_stdout = "deny"
+todo = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"
+
+missing_const_for_fn = "allow"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+option_if_let_else = "allow"
+redundant_pub_crate = "allow"
+similar_names = "allow"
+struct_excessive_bools = "allow"
+unnecessary_wraps = "allow"
+wildcard_imports = "allow"
+
+[workspace.lints.rust]
+deprecated = "deny"
+elided_lifetimes_in_paths = "warn"
+future_incompatible = { level = "deny", priority = -1 }
+missing_debug_implementations = "deny"
+missing_docs = "deny"
+trivial_casts = "deny"
+trivial_numeric_casts = "deny"
+unreachable_pub = "deny"
+unsafe_code = "forbid"
+unused_qualifications = "deny"

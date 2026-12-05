@@ -1,0 +1,34 @@
+[package]
+name = "android-uniffi-template"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description.workspace = true
+authors.workspace = true
+# No homepage field: cargo treats it as redundant with repository,
+# which is the canonical URL for this crate.
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[lib]
+name = "android_uniffi_template"
+# cdylib -> the .so cargo-ndk builds for Android; lib -> host tests and
+# the uniffi-bindgen binary can link against the crate.
+crate-type = ["cdylib", "lib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "uniffi-bindgen.rs"
+
+# Features start empty on purpose: the default feature set is minimal.
+[features]
+default = []
+
+[dependencies]
+thiserror.workspace = true
+uniffi.workspace = true
+
+[lints]
+workspace = true

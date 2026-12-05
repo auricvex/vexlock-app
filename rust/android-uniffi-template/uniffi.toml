@@ -1,0 +1,20 @@
+# UniFFI binding configuration for this crate.
+# See https://mozilla.github.io/uniffi-rs/latest/kotlin/configuration.html
+#
+# This file is read automatically when bindings are generated in
+# library mode. Do NOT pass it via --config: in UniFFI 0.33 --config
+# expects a *global* config file, and passing this flat file makes
+# bindgen fail.
+
+[bindings.kotlin]
+# Explicit: UniFFI 0.33 defaults the module name to the library name
+# when it differs from the package name, so never leave this implicit.
+package_name = "dev.auricvex.uniffi.internal"
+android = true
+# Required while minSdk is 24 (< 28): the generated code must not use
+# Java 9+ APIs such as the default SystemCleaner.
+java_8_compatible = true
+generate_immutable_records = true
+# Leave the default (false): the generated Kotlin verifies its checksum
+# against the .so at runtime, which is what catches a stale binding.
+# omit_checksums = false

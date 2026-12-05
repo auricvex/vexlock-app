@@ -1,0 +1,11 @@
+# cargo-audit configuration.
+#
+# Ignored advisories below are transitive dependencies with no fixed
+# upgrade available. Each entry names the reason; re-check it on every
+# UniFFI bump, and drop the entry as soon as an upgrade exists.
+
+[[ignore]]
+# RUSTSEC-2026-0374: `basic-toml` is unmaintained. Transitive dependency
+# of `uniffi` (via `uniffi_udl`); no fixed upgrade is available.
+# Not a vulnerability — an unmaintained-crate warning.
+advisory = "RUSTSEC-2026-0374"

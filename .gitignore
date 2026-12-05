@@ -1,0 +1,23 @@
+# Rust
+/target/
+**/*.rs.bk
+**/mutants.out*/
+rustc-ice-*.txt
+
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+
+# Built native libraries live under build/ (cargo-ndk regenerates them
+# on every build). Never commit .so files.
+*.so
+
+# Keystores and signing
+*.jks
+*.keystore
+
+# macOS
+.DS_Store

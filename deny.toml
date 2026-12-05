@@ -1,0 +1,23 @@
+# cargo-deny configuration — dependency license compliance.
+#
+# The template is dual MIT OR Apache-2.0; every dependency must use a
+# permissive license from the allow list. GPL/AGPL/LGPL-only and
+# unlicensed dependencies fail `just licenses`.
+#
+# MPL-2.0 is on the list for one reason only: `uniffi` (Mozilla) is
+# MPL-2.0 licensed. It is a dependency, not part of the template's own
+# code — the template itself stays MIT OR Apache-2.0. See README.md.
+
+[licenses]
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Unlicense",
+]
