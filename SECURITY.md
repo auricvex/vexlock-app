@@ -23,4 +23,4 @@ You should receive a response within 48 hours. We will work with you to understa
 
 ## Scope
 
-This policy covers the `android-uniffi-template` repository itself. Vulnerabilities in upstream dependencies (e.g., `thiserror`) should be reported to their respective maintainers.
+This policy covers the `vexlock-app` repository itself. Vulnerabilities in upstream dependencies (e.g., `thiserror`) should be reported to their respective maintainers.

@@ -1,6 +1,8 @@
-# android-uniffi-template — task runner.
+# vexlock-app — task runner.
 #
-# Rust side mirrors rust-library-template: nightly rustfmt only
+# Rust side lives in the vexlock-core submodule (rust/vexlock-core): its
+# own workspace, Cargo.lock, toolchain, clippy/deny configs. Every cargo
+# recipe below runs there (cd rust/vexlock-core). Nightly rustfmt only
 # (rustfmt.toml uses unstable options stable ignores), clippy levels in
 # [workspace.lints] (plain `cargo clippy` is already a gate),
 # `missing_docs = "deny"` + `RUSTDOCFLAGS="-D warnings"` make
@@ -37,41 +39,41 @@ setup *tools:
 # ---- Rust ----
 
 fmt:
-    cargo +{{ nightly }} fmt --all
+    cd rust/vexlock-core && cargo +{{ nightly }} fmt --all
 
 fmt-check:
-    cargo +{{ nightly }} fmt --all --check
+    cd rust/vexlock-core && cargo +{{ nightly }} fmt --all --check
 
 clippy:
-    cargo clippy --workspace --all-targets --all-features {{ locked }}
+    cd rust/vexlock-core && cargo clippy --workspace --all-targets --all-features {{ locked }}
 
 clippy-fix:
-    cargo clippy --workspace --all-targets --all-features --fix --allow-staged --allow-dirty {{ locked }}
-    cargo clippy --workspace --all-targets --all-features {{ locked }}
+    cd rust/vexlock-core && cargo clippy --workspace --all-targets --all-features --fix --allow-staged --allow-dirty {{ locked }}
+    cd rust/vexlock-core && cargo clippy --workspace --all-targets --all-features {{ locked }}
 
 check:
-    cargo check --workspace --all-targets --all-features {{ locked }}
+    cd rust/vexlock-core && cargo check --workspace --all-targets --all-features {{ locked }}
 
 build *args:
-    cargo build --workspace --all-features {{ locked }} {{ args }}
+    cd rust/vexlock-core && cargo build --workspace --all-features {{ locked }} {{ args }}
 
 test *args:
-    cargo test --workspace --all-targets --all-features {{ locked }} {{ args }}
+    cd rust/vexlock-core && cargo test --workspace --all-targets --all-features {{ locked }} {{ args }}
     # `--all-targets` does not run doc tests; the doc examples are part
     # of the public API contract and must run too.
-    cargo test --workspace --doc --all-features {{ locked }}
+    cd rust/vexlock-core && cargo test --workspace --doc --all-features {{ locked }}
 
 doc:
-    RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features {{ locked }}
+    cd rust/vexlock-core && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features {{ locked }}
 
 doc-open:
-    RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features --open {{ locked }}
+    cd rust/vexlock-core && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features --open {{ locked }}
 
 audit:
-    cargo audit
+    cd rust/vexlock-core && cargo audit
 
 licenses:
-    cargo deny check licenses
+    cd rust/vexlock-core && cargo deny check licenses
 
 # ---- Android / UniFFI ----
 
@@ -85,12 +87,12 @@ android-build:
 
 # Lint, detekt and ktlint on the hand-written Kotlin only.
 android-check:
-    ./gradlew :library:lintRelease :sample:lintDebug :library:detekt :sample:detekt :library:ktlintCheck :sample:ktlintCheck
+    ./gradlew :library:lintRelease :sample:lintDebug :core:ui:lintDebug :core:data:lintDebug :feature:posts:lintDebug :library:detekt :sample:detekt :core:ui:detekt :core:data:detekt :feature:posts:detekt :library:ktlintCheck :sample:ktlintCheck :core:model:ktlintCheck :core:ui:ktlintCheck :core:data:ktlintCheck :feature:posts:ktlintCheck
 
 # Verify 16 KB page alignment on the release .so files.
 check-16k:
-    ./scripts/check-16k-alignment.sh library/build/jniLibs/arm64-v8a/libandroid_uniffi_template.so
-    ./scripts/check-16k-alignment.sh library/build/jniLibs/x86_64/libandroid_uniffi_template.so
+    ./scripts/check-16k-alignment.sh library/build/jniLibs/arm64-v8a/libvexlock_core.so
+    ./scripts/check-16k-alignment.sh library/build/jniLibs/x86_64/libvexlock_core.so
 
 # ---- Combined ----
 
@@ -99,7 +101,7 @@ ci: fmt-check clippy test doc android-check android-build check-16k
 fix: clippy-fix fmt
 
 clean:
-    cargo clean
+    cd rust/vexlock-core && cargo clean
     ./gradlew clean
     rm -f rustc-ice-*.txt
 

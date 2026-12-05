@@ -21,16 +21,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+        with:
+          working-directory: rust/vexlock-core
       - run: cargo test --workspace --all-targets --all-features --locked
+        working-directory: rust/vexlock-core
       - run: cargo test --workspace --doc --all-features --locked
+        working-directory: rust/vexlock-core
 
   doc:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+        with:
+          working-directory: rust/vexlock-core
       - run: RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features --locked
+        working-directory: rust/vexlock-core
 

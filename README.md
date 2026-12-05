@@ -1,4 +1,4 @@
-# android-uniffi-template
+# vexlock-app
 
 An Android library template with a Rust core exposed to Kotlin via
 [Mozilla UniFFI](https://mozilla.github.io/uniffi-rs/). Write the logic
@@ -16,9 +16,11 @@ and `Greeter` is the stateful version of the same API.
 
 | Path | Role |
 | --- | --- |
-| `rust/android-uniffi-template/` | Rust core: the UniFFI crate (`cdylib` + `lib`), `uniffi.toml`, the in-crate `uniffi-bindgen` binary |
+| `rust/vexlock-core/` | Rust core (git submodule, `auricvex/vexlock-core` repo): the UniFFI crate (`cdylib` + `lib`), `uniffi.toml`, the in-crate `uniffi-bindgen` binary |
 | `library/` | Android library module: the AAR, JNA, the hand-written Kotlin facade, the cargo-ndk + bindgen Gradle tasks |
 | `sample/` | Compose sample app consuming `:library` (and its instrumented test) |
+| `core/model`, `core/ui`, `core/data` | Shared models, Material 3 theme, Room/Retrofit data layer (from android-jetpack-compose-template) |
+| `feature/posts` | Deletable offline-first demo feature (JSONPlaceholder); not wired into `:sample` yet |
 | `build-logic/` | Convention plugins (AGP markers and the Compose BOM are pinned here, not in the version catalog) |
 | `gradle/libs.versions.toml` | Version catalog for everything else |
 | `scripts/` | `rename.sh`, `generate-bindings.sh`, `check-16k-alignment.sh`, `check-prereqs.sh` |
@@ -36,7 +38,7 @@ to install the Rust-side tools.
 ## Getting started
 
 ```sh
-git clone https://github.com/auricvex/android-uniffi-template.git my-lib
+git clone https://github.com/auricvex/vexlock-app.git my-lib
 cd my-lib
 scripts/rename.sh my-lib com.example.mylib
 just setup
@@ -51,21 +53,21 @@ Then run the sample on an emulator:
 
 ## Usage
 
-Rust (`rust/android-uniffi-template/src/greeting.rs`):
+Rust (`rust/vexlock-core/crates/vexlock-core/src/greeting.rs`):
 
 ```rust
-use android_uniffi_template::greet;
+use vexlock_core::greet;
 
 let greeting = greet("Ade".to_string())?;
 assert_eq!(greeting.message(), "Hello, Ade!");
 ```
 
-Kotlin (`dev.auricvex.uniffi`, the hand-written facade in `library/`):
+Kotlin (`tech.auricvex.vexlock`, the hand-written facade in `library/`):
 
 ```kotlin
-import dev.auricvex.uniffi.greet
-import dev.auricvex.uniffi.Greeter
-import dev.auricvex.uniffi.Formality
+import tech.auricvex.vexlock.greet
+import tech.auricvex.vexlock.Greeter
+import tech.auricvex.vexlock.Formality
 
 val greeting = greet("Ade")              // Greeting(name, message)
 val greeter = Greeter(Formality.Formal)
@@ -103,8 +105,8 @@ before you add your own code, then run `just ci`.
 ### The facade rule
 
 Never expose the generated UniFFI Kotlin as the public API. The
-generated code lives in the `dev.auricvex.uniffi.internal` package;
-the public API is the hand-written facade in `dev.auricvex.uniffi`,
+generated code lives in the `tech.auricvex.vexlock.internal` package;
+the public API is the hand-written facade in `tech.auricvex.vexlock`,
 which converts generated types to facade-owned types. When the Rust
 API changes, change the facade to match — do not hand-edit generated
 code.

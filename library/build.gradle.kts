@@ -22,7 +22,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.auricvex.uniffi"
+    namespace = "tech.auricvex.vexlock"
 
     publishing {
         singleVariant("release") {
@@ -46,8 +46,8 @@ afterEvaluate {
         publications {
             create<MavenPublication>("release") {
                 from(components["release"])
-                groupId = "dev.auricvex.uniffi"
-                artifactId = "android-uniffi-template"
+                groupId = "tech.auricvex.vexlock"
+                artifactId = "vexlock-app"
                 version = "0.1.0"
             }
         }
@@ -96,13 +96,13 @@ abstract class CargoNdkBuildTask : DefaultTask() {
     @get:Inject
     abstract val execOperations: ExecOperations
 
-    // Plain String, NOT an @InputDirectory: the repo root contains
-    // every other task's outputs, and declaring it as a file input
-    // makes Gradle fail validation with implicit-dependency errors.
+    // Plain String, NOT an @InputDirectory: declaring a directory
+    // that also holds other task outputs as a file input makes
+    // Gradle fail validation with implicit-dependency errors.
     // Trade-off: an absolute-path @Input is never build-cache
-    // relocatable. Accepted: the value is only a working directory,
-    // and the real inputs (crate dir, Cargo.toml, Cargo.lock) are
-    // declared below.
+    // relocatable. Accepted: the value is only a working directory
+    // (the vexlock-core submodule root), and the real inputs
+    // (crate dir, Cargo.toml, Cargo.lock) are declared below.
     @get:Input
     abstract val rootDir: Property<String>
 
@@ -155,7 +155,7 @@ abstract class CargoNdkBuildTask : DefaultTask() {
             listOf(
                 "-P", apiLevel.get().toString(),
                 "-o", jniLibsDir.get().asFile.absolutePath,
-                "build", "-p", "android-uniffi-template",
+                "build", "-p", "vexlock-core",
                 "--release", "--locked",
             )
         execOperations.exec {
@@ -185,11 +185,10 @@ abstract class GenerateUniffiBindingsTask : DefaultTask() {
     @get:Inject
     abstract val execOperations: ExecOperations
 
-    // Plain String, NOT an @InputDirectory: the repo root contains
-    // every other task's outputs, and declaring it as a file input
-    // makes Gradle fail validation with implicit-dependency errors.
+    // Plain String, NOT an @InputDirectory: see CargoNdkBuildTask.
     // Trade-off: an absolute-path @Input is never build-cache
-    // relocatable. Accepted: the value is only a working directory.
+    // relocatable. Accepted: the value is only a working directory
+    // (the vexlock-core submodule root).
     @get:Input
     abstract val rootDir: Property<String>
 
@@ -224,7 +223,7 @@ abstract class GenerateUniffiBindingsTask : DefaultTask() {
             environment("PATH", "$home/.cargo/bin:${System.getenv("PATH")}")
             commandLine(
                 cargoBinary(), "run", "--release", "--locked",
-                "-p", "android-uniffi-template", "--bin", "uniffi-bindgen",
+                "-p", "vexlock-core", "--bin", "uniffi-bindgen",
                 "--", "generate",
                 "--library", inputSo.get().asFile.absolutePath,
                 "--language", "kotlin",
@@ -240,10 +239,10 @@ abstract class GenerateUniffiBindingsTask : DefaultTask() {
 
 val cargoNdkBuild =
     tasks.register<CargoNdkBuildTask>("cargoNdkBuild") {
-        rootDir.set(layout.projectDirectory.dir("..").asFile.absolutePath)
-        rustCrateDir.set(layout.projectDirectory.dir("../rust/android-uniffi-template"))
-        workspaceCargoToml.set(layout.projectDirectory.file("../Cargo.toml"))
-        cargoLock.set(layout.projectDirectory.file("../Cargo.lock"))
+        rootDir.set(layout.projectDirectory.dir("../rust/vexlock-core").asFile.absolutePath)
+        rustCrateDir.set(layout.projectDirectory.dir("../rust/vexlock-core/crates/vexlock-core"))
+        workspaceCargoToml.set(layout.projectDirectory.file("../rust/vexlock-core/Cargo.toml"))
+        cargoLock.set(layout.projectDirectory.file("../rust/vexlock-core/Cargo.lock"))
         // v1 ships arm64-v8a + x86_64 (phones + emulator). Add armeabi-v7a
         // and x86 here to ship 32-bit as well; see README.md.
         abis.set(listOf("arm64-v8a", "x86_64"))
@@ -254,9 +253,9 @@ val cargoNdkBuild =
 
 val generateUniffiBindings =
     tasks.register<GenerateUniffiBindingsTask>("generateUniffiBindings") {
-        rootDir.set(layout.projectDirectory.dir("..").asFile.absolutePath)
-        inputSo.set(cargoNdkBuild.flatMap { it.jniLibsDir.file("x86_64/libandroid_uniffi_template.so") })
-        uniffiToml.set(layout.projectDirectory.file("../rust/android-uniffi-template/uniffi.toml"))
+        rootDir.set(layout.projectDirectory.dir("../rust/vexlock-core").asFile.absolutePath)
+        inputSo.set(cargoNdkBuild.flatMap { it.jniLibsDir.file("x86_64/libvexlock_core.so") })
+        uniffiToml.set(layout.projectDirectory.file("../rust/vexlock-core/crates/vexlock-core/uniffi.toml"))
         outputDir.set(layout.buildDirectory.dir("generated/uniffi"))
         dependsOn(cargoNdkBuild)
     }

@@ -18,12 +18,12 @@ export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$ANDROID_HOME/ndk/30.0.16248370}"
 # reads its interface metadata out of the .so.
 export CARGO_PROFILE_RELEASE_STRIP=false
 
-cd "$ROOT"
-cargo ndk -t arm64-v8a -t x86_64 -P 24 -o library/build/jniLibs \
-    build -p android-uniffi-template --release --locked
-cargo run --release --locked -p android-uniffi-template --bin uniffi-bindgen -- generate \
-    --library library/build/jniLibs/x86_64/libandroid_uniffi_template.so \
+cd "$ROOT/rust/vexlock-core"
+cargo ndk -t arm64-v8a -t x86_64 -P 24 -o "$ROOT/library/build/jniLibs" \
+    build -p vexlock-core --release --locked
+cargo run --release --locked -p vexlock-core --bin uniffi-bindgen -- generate \
+    --library "$ROOT/library/build/jniLibs/x86_64/libvexlock_core.so" \
     --language kotlin \
     --no-format \
-    --out-dir library/build/generated/uniffi
+    --out-dir "$ROOT/library/build/generated/uniffi"
 echo "Bindings written to library/build/generated/uniffi"

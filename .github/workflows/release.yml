@@ -31,6 +31,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -49,9 +51,9 @@ jobs:
           fi
       - name: Verify version matches Cargo.toml
         run: |
-          grep -q "^version = \"${{ steps.version.outputs.version }}\"" Cargo.toml
+          grep -q "^version = \"${{ steps.version.outputs.version }}\"" rust/vexlock-core/Cargo.toml
       - run: ./gradlew :library:assembleRelease
-      - run: ./scripts/check-16k-alignment.sh library/build/jniLibs/arm64-v8a/libandroid_uniffi_template.so library/build/jniLibs/x86_64/libandroid_uniffi_template.so
+      - run: ./scripts/check-16k-alignment.sh library/build/jniLibs/arm64-v8a/libvexlock_core.so library/build/jniLibs/x86_64/libvexlock_core.so
       - uses: softprops/action-gh-release@v3
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}
         with:

@@ -13,6 +13,10 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "android-uniffi-template"
+rootProject.name = "vexlock-app"
 include(":library")
 include(":sample")
+include(":core:model")
+include(":core:ui")
+include(":core:data")
+include(":feature:posts")

@@ -1,14 +1,15 @@
 plugins {
     id("auricvex.android.application")
+    id("auricvex.hilt")
     alias(libs.plugins.detekt)
     alias(libs.plugins.ktlint)
 }
 
 android {
-    namespace = "dev.auricvex.uniffi.sample"
+    namespace = "tech.auricvex.vexlock.sample"
 
     defaultConfig {
-        applicationId = "dev.auricvex.uniffi.sample"
+        applicationId = "tech.auricvex.vexlock.sample"
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"

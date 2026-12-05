@@ -41,13 +41,17 @@ android {
 
     lint {
         warningsAsErrors = true
+        abortOnError = true
+        checkDependencies = true
         // Version-nag checks: versions are pinned deliberately, and
         // Dependabot already reports newer ones.
-        disable += "GradleDependency"
+        disable += setOf("NewerVersionAvailable", "GradleDependency", "AndroidGradlePluginVersion")
     }
 }
 
 dependencies {
     // The Compose BOM is pinned HERE, not in the version catalog.
-    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    val bom = platform("androidx.compose:compose-bom:2026.12.00")
+    implementation(bom)
+    androidTestImplementation(bom)
 }

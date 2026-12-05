@@ -1,0 +1,40 @@
+plugins {
+    id("auricvex.android.library.compose")
+    alias(libs.plugins.detekt)
+    alias(libs.plugins.ktlint)
+    id("auricvex.hilt")
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+}
+android { namespace = "tech.auricvex.vexlock.core.data" }
+dependencies {
+    implementation(project(":core:model"))
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.serialization)
+    implementation(libs.okhttp.logging)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.ui)
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
+    ksp(libs.androidx.room.compiler)
+    ksp(libs.hilt.compiler)
+}
+
+detekt {
+    config.setFrom(files("${rootProject.projectDir}/config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
+    parallel = true
+}
+
+ktlint {
+    android.set(true)
+    filter {
+        exclude("**/generated/**")
+    }
+}

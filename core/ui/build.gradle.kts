@@ -1,0 +1,28 @@
+plugins {
+    id("auricvex.android.library.compose")
+    alias(libs.plugins.detekt)
+    alias(libs.plugins.ktlint)
+}
+android { namespace = "tech.auricvex.vexlock.core.ui" }
+dependencies {
+    implementation(libs.androidx.ui)
+    implementation(libs.androidx.ui.graphics)
+    implementation(libs.androidx.ui.tooling.preview)
+    implementation(libs.androidx.material3)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.coil.compose)
+    debugImplementation(libs.androidx.ui.tooling)
+}
+
+detekt {
+    config.setFrom(files("${rootProject.projectDir}/config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
+    parallel = true
+}
+
+ktlint {
+    android.set(true)
+    filter {
+        exclude("**/generated/**")
+    }
+}

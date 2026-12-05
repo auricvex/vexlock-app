@@ -1,0 +1,3 @@
+[submodule "rust/vexlock-core"]
+	path = rust/vexlock-core
+	url = https://github.com/auricvex/vexlock-core.git

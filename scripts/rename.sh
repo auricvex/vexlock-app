@@ -69,9 +69,9 @@ grep -rl -e "$OLD_KEBAB" -e "$OLD_SNAKE" -e "$OLD_TITLE" -e "$OLD_PACKAGE" \
         "$file"
 done
 
-# Rename the Rust crate directory (plain mv, not git mv, so this works
-# before the first commit too).
-mv "rust/$OLD_KEBAB" "rust/$NEW_KEBAB"
+# The Rust core is NOT renamed here: it lives in the vexlock-core
+# submodule (rust/vexlock-core), a separate repo. Rename that repo's
+# crate if the core itself ever needs a new name.
 
 # Move the Kotlin source trees to the new package path.
 OLD_PATH="${OLD_PACKAGE//.//}"

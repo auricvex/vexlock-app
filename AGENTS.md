@@ -1,7 +1,8 @@
 # AGENTS.md
 
-Operating notes for this template. The template itself is the product;
-these notes explain the rules it is built on, so a rename keeps them.
+Operating notes for vexlock-app (the VexLock Android app).
+Built in Phase 0 by merging android-uniffi-template and
+android-jetpack-compose-template; see "Phase 0 merge notes" below.
 
 ## Non-negotiables
 
@@ -41,9 +42,14 @@ these notes explain the rules it is built on, so a rename keeps them.
 
 ## 2. Rust side
 
-- Workspace, edition 2024, resolver 3, one member:
-  `rust/android-uniffi-template`. `Cargo.lock` is committed
-  deliberately, so CI and Dependabot resolve identically.
+- The Rust core is NOT in this repo. It is the `vexlock-core`
+  submodule at `rust/vexlock-core` (its own workspace, `Cargo.lock`,
+  `rust-toolchain.toml`, `clippy.toml`, `deny.toml`). Every `cargo`
+  command in the justfile and the CI workflows runs there
+  (`cd rust/vexlock-core` / `working-directory: rust/vexlock-core`).
+  A core bump is a submodule pointer bump + review; never float on
+  core `main`. The `:library` Gradle tasks build the core for Android
+  from the submodule (`-p vexlock-core`, `.so` is `libvexlock_core.so`).
 - `lib.rs` is a facade; one module per feature; typed errors in
   `error.rs` (thiserror 2). The crate is a `cdylib` (the `.so`) plus
   a `lib` (host tests and the bindgen binary can link it).
@@ -70,17 +76,18 @@ these notes explain the rules it is built on, so a rename keeps them.
     `java_8_compatible = true` while `minSdk` is below 28.
   - The experimental JNI bindgen (`uniffi-bindgen-kotlin-jni`) is
     not used in v1; watch it for a later version.
-- `deny.toml` allows MPL-2.0 for one reason only: `uniffi` is
-  MPL-2.0. `audit.toml` ignores `RUSTSEC-2026-0374` (`basic-toml`
+- `deny.toml` / `audit.toml` live in the `vexlock-core` submodule:
+  `deny.toml` allows MPL-2.0 for one reason only (`uniffi` is
+  MPL-2.0); `audit.toml` ignores `RUSTSEC-2026-0374` (`basic-toml`
   unmaintained, transitive via `uniffi_bindgen`): no fixed upgrade
   exists, so it is documented, not hidden. Re-check both on every
   UniFFI bump.
 
 ## 3. Kotlin side
 
-- The generated bindings live in `dev.auricvex.uniffi.internal`
+- The generated bindings live in `tech.auricvex.vexlock.internal`
   and are an implementation detail. The public API is the
-  hand-written facade in `dev.auricvex.uniffi`, which converts
+  hand-written facade in `tech.auricvex.vexlock`, which converts
   generated types to facade-owned types. When the Rust API changes,
   change the facade — the generated file is rewritten on every build.
 - Generated sources are registered through the Variant API
@@ -143,3 +150,29 @@ split, not a v1 feature: they need Xcode/macOS.
 over 350 code lines; the rename script works on a copy; the sample
 installs and launches on the emulator with no `FATAL`; the 16K
 check passes on both release `.so` files; CI is green.
+
+## Phase 0 merge notes (2026-12-06)
+
+This repo is android-uniffi-template MERGED with
+android-jetpack-compose-template. Build-logic precedence:
+
+| Module | Convention wins |
+|---|---|
+| `:library` | android-uniffi-template: `auricvex.android.library` (NDK pin, no Compose plugin) |
+| `:sample` | android-uniffi-template: `auricvex.android.application` (+ `auricvex.hilt` for the `@HiltAndroidApp` application class) |
+| `:core:ui`, `:core:data`, `:feature:posts` | android-jetpack-compose-template: `auricvex.android.library.compose` (Compose plugin + BOM, same Android config) |
+| `:core:model` | android-jetpack-compose-template: `auricvex.jvm.library` |
+| Hilt everywhere | android-jetpack-compose-template: `auricvex.hilt` |
+
+- Version catalog has two naming styles for the same artifacts
+  (`androidx-compose-*` from the UniFFI template, `androidx-*` from
+  the Compose template); both are kept, see the catalog header.
+- `feature:posts` is the Compose template's deletable offline-first
+  demo (JSONPlaceholder). It is NOT wired into `:sample` yet — Phase 2
+  replaces it with the real vault UI. `core:model` / `core:ui` /
+  `core:data` are the real foundations (models, theme, Room/Retrofit).
+- `detekt` is not applied to `:core:model` (detekt 1.23.8 cannot run on
+  a Kotlin JVM module with Kotlin 2.4.20); ktlint covers it.
+- The placeholder `rust/vexlock-app` crate is deleted. The UniFFI
+  library IS `vexlock-core`, consumed as a git submodule at
+  `rust/vexlock-core/`, pinned to tag `v0.1.0` (Phase 0).

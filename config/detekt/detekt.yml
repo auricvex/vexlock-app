@@ -1,17 +1,28 @@
-# detekt configuration for this template. detekt runs with
-# buildUponDefaultConfig = true, so this file only overrides the
-# defaults where the template disagrees with them.
+# detekt configuration. detekt runs with buildUponDefaultConfig = true,
+# so this file only overrides the defaults where the project
+# disagrees with them. Merged Phase 0 from both templates.
 build:
   maxIssues: 0
   excludeCorrectable: false
 config:
   validation: true
+complexity:
+  LongMethod:
+    active: true
+    threshold: 60
+  LongParameterList:
+    active: true
+    functionThreshold: 6
 naming:
   FunctionNaming:
-    # PascalCase is the Compose convention for @Composable functions.
+    active: true
+    # Composable functions are PascalCase by Compose convention.
     ignoreAnnotated:
-      - "Composable"
+      - Composable
 style:
+  MaxLineLength:
+    active: true
+    maxLineLength: 140
   MagicNumber:
     # Layout constants (16.dp, 12.dp, ...) are not magic numbers.
     active: false
