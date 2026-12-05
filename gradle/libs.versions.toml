@@ -1,6 +1,6 @@
 [versions]
 agp = "9.5.3"
-kotlin = "2.4.20"
+kotlin = "2.5.0"
 activityCompose = "1.11.0"
 ndk = "30.0.16248370"
 jna = "5.19.1"
