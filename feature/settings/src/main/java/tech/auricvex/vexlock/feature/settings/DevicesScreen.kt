@@ -55,6 +55,7 @@ fun DevicesScreen(
         VexSecondaryButton(
             text = "Sign out everywhere",
             onClick = viewModel::onSignOutEverywhere,
+            modifier = Modifier.fillMaxWidth(),
         )
         if (state.lastSignedOutName != null) {
             Text(

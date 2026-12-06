@@ -1,10 +1,12 @@
 package tech.auricvex.vexlock.feature.settings
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
@@ -52,6 +54,7 @@ fun ChangePasswordScreen(
         VexPrimaryButton(
             text = "Update master password",
             onClick = viewModel::onUpdatePassword,
+            modifier = Modifier.fillMaxWidth(),
             enabled = state.canSubmit,
         )
         if (state.passwordUpdated) {

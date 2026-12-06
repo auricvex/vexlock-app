@@ -2,77 +2,21 @@ package tech.auricvex.vexlock.feature.settings
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import tech.auricvex.vexlock.core.model.RecoveryWords
-import tech.auricvex.vexlock.core.ui.theme.VexLockMonoTypography
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
 // function-naming flags them, so these are suppressed, not renamed.
-
-/** The 24 recovery words as a two-column grid, numbered 01–24 in mono. */
-@Suppress("ktlint:standard:function-naming")
-@Composable
-internal fun RecoveryWordsGrid(words: RecoveryWords) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        words.numbered().chunked(2).forEach { row ->
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                row.forEach { (number, word) ->
-                    RecoveryWordCell(number = number, word = word, modifier = Modifier.weight(1f))
-                }
-                // A final odd row keeps its two-column width.
-                if (row.size == 1) {
-                    Box(modifier = Modifier.weight(1f))
-                }
-            }
-        }
-    }
-}
-
-@Suppress("ktlint:standard:function-naming")
-@Composable
-private fun RecoveryWordCell(
-    number: Int,
-    word: String,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(12.dp),
-        modifier = modifier,
-    ) {
-        Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
-            Text(
-                text = number.toString().padStart(2, '0'),
-                style = VexLockMonoTypography.medium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = "  $word",
-                style = VexLockMonoTypography.medium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-    }
-}
 
 /**
  * Fake QR graphic: a placeholder box with a deterministic finder-pattern

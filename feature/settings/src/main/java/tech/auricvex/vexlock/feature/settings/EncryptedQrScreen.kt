@@ -1,5 +1,6 @@
 package tech.auricvex.vexlock.feature.settings
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.MaterialTheme
@@ -7,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
@@ -63,11 +65,16 @@ fun EncryptedQrScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = semanticColors.success,
             )
-            VexPrimaryButton(text = "Done", onClick = onNavigateUp)
+            VexPrimaryButton(
+                text = "Done",
+                onClick = onNavigateUp,
+                modifier = Modifier.fillMaxWidth(),
+            )
         } else {
             VexPrimaryButton(
                 text = "Create encrypted QR",
                 onClick = viewModel::onCreateQr,
+                modifier = Modifier.fillMaxWidth(),
                 enabled = state.canSubmit,
             )
         }
