@@ -38,6 +38,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.ui)
     implementation(libs.androidx.material3)
+    testImplementation(libs.junit)
 }
 
 detekt {

@@ -26,6 +26,12 @@ object SettingsDestinations {
     const val IMPORT_EXPORT_FILE: String = "import/export-file"
     const val RENAME_DEVICE: String = "settings/devices/rename"
 
+    /** Argument name for the optional `?deviceId=` query on [RENAME_DEVICE]. */
+    const val DEVICE_ID_ARG: String = "deviceId"
+
+    /** Rename route for one device; the base route has no device id (spec §6.4). */
+    fun renameDevice(deviceId: String): String = "$RENAME_DEVICE?deviceId=$deviceId"
+
     /** Screen 01, owned by the auth wave. */
     const val UNLOCK: String = "unlock"
 

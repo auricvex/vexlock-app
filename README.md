@@ -18,9 +18,9 @@ and `Greeter` is the stateful version of the same API.
 | --- | --- |
 | `rust/vexlock-core/` | Rust core (git submodule, `auricvex/vexlock-core` repo): the UniFFI crate (`cdylib` + `lib`), `uniffi.toml`, the in-crate `uniffi-bindgen` binary |
 | `library/` | Android library module: the AAR, JNA, the hand-written Kotlin facade, the cargo-ndk + bindgen Gradle tasks |
-| `sample/` | Compose sample app consuming `:library` (and its instrumented test) |
-| `core/model`, `core/ui`, `core/data` | Shared models, Material 3 theme, Room/Retrofit data layer (from android-jetpack-compose-template) |
-| `feature/posts` | Deletable offline-first demo feature (JSONPlaceholder); not wired into `:sample` yet |
+| `app/` | VexLock app: MainActivity + Navigation Compose NavHost over all 42 spec screens |
+| `core/model`, `core/ui`, `core/data` | Shared models, Material 3 theme, Room data layer (ciphertext-only vault items) |
+| `feature/auth`, `feature/vault`, `feature/settings`, `feature/generator` | The 42 spec screens: 12 auth, 10 vault, 18 settings, password generator |
 | `build-logic/` | Convention plugins (AGP markers and the Compose BOM are pinned here, not in the version catalog) |
 | `gradle/libs.versions.toml` | Version catalog for everything else |
 | `scripts/` | `rename.sh`, `generate-bindings.sh`, `check-16k-alignment.sh`, `check-prereqs.sh` |
@@ -45,10 +45,10 @@ just setup
 just ci
 ```
 
-Then run the sample on an emulator:
+Then run the app on an emulator:
 
 ```sh
-./gradlew :sample:installDebug
+./gradlew :app:installDebug
 ```
 
 ## Usage
@@ -144,19 +144,19 @@ Do not downgrade the NDK below r28 without adding the
 One workflow per stage, all on `push` / `pull_request` to `main`:
 `check` (fmt, clippy, licenses, lint, detekt, ktlint), `test` (Rust
 tests, doc), `build` (AAR +
-sample APK, 16K check, AAR artifact),
+app APK, 16K check, AAR artifact),
 `audit` (weekly `cargo audit`), `release` (tag `v*` builds the AAR
 and attaches it to a GitHub Release). Dependabot runs weekly for
 cargo, gradle, and GitHub Actions.
 
-Instrumented tests (`:sample:connectedDebugAndroidTest`) run locally on
+Instrumented tests (`:app:connectedDebugAndroidTest`, `:core:data:connectedDebugAndroidTest`) run locally on
 the dev VM emulator only, not in CI: GitHub Linux runners have no
 hardware acceleration, so the emulator never boots there.
 
 ## Publishing
 
 v1 publishes to Maven Local (`./gradlew :library:publishToMavenLocal`)
-for external consumers; the `sample/` module consumes the library
+for external consumers; the `:app` module consumes the library
 directly via `project(":library")`. The
 library module is already configured for Maven Central
 (`singleVariant("release")` with sources and Javadoc jars); claiming a

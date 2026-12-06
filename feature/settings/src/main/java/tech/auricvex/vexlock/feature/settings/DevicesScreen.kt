@@ -48,7 +48,7 @@ fun DevicesScreen(
         state.devices.forEach { row ->
             DeviceRow(
                 row = row,
-                onRename = { onNavigate(SettingsDestinations.RENAME_DEVICE) },
+                onRename = { onNavigate(SettingsDestinations.renameDevice(row.device.deviceId)) },
                 onSignOut = { viewModel.onSignOutDevice(row.device) },
             )
         }

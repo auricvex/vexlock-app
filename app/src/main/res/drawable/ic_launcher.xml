@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher icon for the sample app. A layer-list (not an adaptive
+<!-- Launcher icon for the VexLock app. A layer-list (not an adaptive
      icon) so it works on every API level the template supports (24+)
      without legacy PNGs; launchers mask it to their shape on API 26+. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">

@@ -7,48 +7,27 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import kotlinx.serialization.json.Json
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
-import retrofit2.Retrofit
-import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import tech.auricvex.vexlock.core.data.api.PostApi
-import tech.auricvex.vexlock.core.data.db.AppDatabase
+import tech.auricvex.vexlock.core.data.db.VaultItemDao
+import tech.auricvex.vexlock.core.data.db.VexLockDatabase
 import javax.inject.Singleton
 
+/**
+ * Hilt module for the data layer (spec §6.3 / §6.7). Phase 2
+ * provides only the Room database and its DAO — no repository or
+ * sync wiring yet. The vault UI runs on fake data in Phase 2 and
+ * the real repository lands in Phase 4. The database stores
+ * ciphertext only (see [tech.auricvex.vexlock.core.data.db.VaultItemEntity]);
+ * no plaintext item field ever reaches a column.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 object DataModule {
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient {
-        val logging = HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BASIC }
-        return OkHttpClient.Builder().addInterceptor(logging).build()
-    }
-
-    @Provides
-    @Singleton
-    fun provideRetrofit(client: OkHttpClient): Retrofit {
-        val json = Json { ignoreUnknownKeys = true }
-        return Retrofit
-            .Builder()
-            .baseUrl("https://jsonplaceholder.typicode.com/")
-            .client(client)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-    }
-
-    @Provides
-    @Singleton
-    fun providePostApi(retrofit: Retrofit): PostApi = retrofit.create(PostApi::class.java)
-
-    @Provides
-    @Singleton
     fun provideDatabase(
         @ApplicationContext context: Context,
-    ): AppDatabase = Room.databaseBuilder(context, AppDatabase::class.java, "template.db").build()
+    ): VexLockDatabase = Room.databaseBuilder(context, VexLockDatabase::class.java, "vexlock.db").build()
 
     @Provides
-    fun providePostDao(db: AppDatabase) = db.postDao()
+    fun provideVaultItemDao(db: VexLockDatabase): VaultItemDao = db.vaultItemDao()
 }

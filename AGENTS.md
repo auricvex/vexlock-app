@@ -136,7 +136,7 @@ split, not a v1 feature: they need Xcode/macOS.
 ## 7. Publishing
 
 - v1: AAR + `publishToMavenLocal` (for external consumers);
-  `sample/` consumes the library via `project(":library")`.
+  `:app` consumes the library via `project(":library")`.
 - Maven Central is a separate step: claim a namespace, add GPG
   signing, wire the Central Portal credentials. The library module
   already emits sources and Javadoc jars for the release variant.
@@ -147,7 +147,7 @@ split, not a v1 feature: they need Xcode/macOS.
 ## Definition of done
 
 `just ci` passes; `just licenses` and `just audit` pass; no file
-over 350 code lines; the rename script works on a copy; the sample
+over 350 code lines; the rename script works on a copy; the app
 installs and launches on the emulator with no `FATAL`; the 16K
 check passes on both release `.so` files; CI is green.
 
@@ -159,18 +159,19 @@ android-jetpack-compose-template. Build-logic precedence:
 | Module | Convention wins |
 |---|---|
 | `:library` | android-uniffi-template: `auricvex.android.library` (NDK pin, no Compose plugin) |
-| `:sample` | android-uniffi-template: `auricvex.android.application` (+ `auricvex.hilt` for the `@HiltAndroidApp` application class) |
-| `:core:ui`, `:core:data`, `:feature:posts` | android-jetpack-compose-template: `auricvex.android.library.compose` (Compose plugin + BOM, same Android config) |
+| `:app` | android-uniffi-template: `auricvex.android.application` (+ `auricvex.hilt` for the `@HiltAndroidApp` application class) |
+| `:core:ui`, `:core:data`, `:feature:auth`, `:feature:vault`, `:feature:settings`, `:feature:generator` | android-jetpack-compose-template: `auricvex.android.library.compose` (Compose plugin + BOM, same Android config) |
 | `:core:model` | android-jetpack-compose-template: `auricvex.jvm.library` |
 | Hilt everywhere | android-jetpack-compose-template: `auricvex.hilt` |
 
 - Version catalog has two naming styles for the same artifacts
   (`androidx-compose-*` from the UniFFI template, `androidx-*` from
   the Compose template); both are kept, see the catalog header.
-- `feature:posts` is the Compose template's deletable offline-first
-  demo (JSONPlaceholder). It is NOT wired into `:sample` yet — Phase 2
-  replaces it with the real vault UI. `core:model` / `core:ui` /
-  `core:data` are the real foundations (models, theme, Room/Retrofit).
+- `feature:posts` (the Compose template's deletable offline-first
+  demo, JSONPlaceholder) is gone: Phase 2 wave 6 deleted it and
+  replaced `:core:data` with the Room groundwork (ciphertext-only
+  `VaultItemEntity`, no Retrofit). `core:model` / `core:ui` /
+  `core:data` are the real foundations (models, theme, Room).
 - `detekt` is not applied to `:core:model` (detekt 1.23.8 cannot run on
   a Kotlin JVM module with Kotlin 2.4.20); ktlint covers it.
 - The placeholder `rust/vexlock-app` crate is deleted. The UniFFI

@@ -32,12 +32,12 @@ plugins {
 android { namespace = "tech.auricvex.vexlock.feature.vault" }
 dependencies {
     implementation(project(":core:model"))
-    // NOTE (phase2/w4): :core:data is intentionally NOT a dependency.
-    // It does not compile on main (9af3ea1): core/data still references
-    // the template `Post` model that the W2 merge removed from
-    // :core:model, so Room KSP fails on PostEntity. The vault screens
-    // use no data-layer API in Phase 2 (fake data only, no Room), so
-    // the dependency is unused. Re-add it once :core:data builds again.
+    // NOTE (phase2/w6): :core:data is intentionally NOT a dependency.
+    // The W6 integration replaced the template demo with the Room
+    // groundwork (ciphertext-only VaultItemEntity), so it builds again
+    // — but the vault screens still use no data-layer API in Phase 2
+    // (fake data only, no Room), so the dependency is unused. Re-add
+    // it when the Phase 4 repository lands.
     implementation(project(":core:ui"))
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.hilt.navigation.compose)

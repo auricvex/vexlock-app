@@ -70,4 +70,4 @@ jobs:
       - run: rustup target add aarch64-linux-android x86_64-linux-android
       - run: cargo install cargo-ndk --version 4.1.2 --locked
       - uses: gradle/actions/wrapper-validation@v6
-      - run: ./gradlew :library:lintRelease :sample:lintDebug :core:ui:lintDebug :core:data:lintDebug :feature:posts:lintDebug :library:detekt :sample:detekt :core:ui:detekt :core:data:detekt :feature:posts:detekt :library:ktlintCheck :sample:ktlintCheck :core:model:ktlintCheck :core:ui:ktlintCheck :core:data:ktlintCheck :feature:posts:ktlintCheck
+      - run: ./gradlew :library:lintRelease :app:lintDebug :core:ui:lintDebug :core:data:lintDebug :feature:vault:lintDebug :feature:auth:lintDebug :feature:settings:lintDebug :feature:generator:lintDebug :library:detekt :app:detekt :core:ui:detekt :core:data:detekt :feature:vault:detekt :feature:auth:detekt :feature:settings:detekt :feature:generator:detekt :library:ktlintCheck :app:ktlintCheck :core:model:ktlintCheck :core:ui:ktlintCheck :core:data:ktlintCheck :feature:vault:ktlintCheck :feature:auth:ktlintCheck :feature:settings:ktlintCheck :feature:generator:ktlintCheck
