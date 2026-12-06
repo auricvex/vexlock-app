@@ -1,20 +1,36 @@
 package tech.auricvex.vexlock.feature.auth
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -23,8 +39,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
+import tech.auricvex.vexlock.core.ui.components.VexSecondaryButton
 import javax.inject.Inject
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
@@ -73,6 +89,11 @@ class UnlockViewModel
         fun onUseMasterPassword() {
             _uiState.update { it.copy(useBiometric = false) }
         }
+
+        /** Back to the fingerprint state from the password state. */
+        fun onUseBiometric() {
+            _uiState.update { it.copy(useBiometric = true) }
+        }
     }
 
 @Suppress("ktlint:standard:function-naming")
@@ -90,30 +111,106 @@ fun UnlockScreen(
             onNavigate(AuthDestinations.VAULT_HOME)
         }
     }
-    VexLockScaffold(title = "Unlock", modifier = modifier) {
-        Text(text = "Welcome back", style = MaterialTheme.typography.headlineMedium)
-        Text(
-            text = "Your vault is locked. Verify your identity to view your passwords.",
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        if (uiState.unlocked) {
+    // Stitch 01 has no top bar: a centred hero (logo tile, headline,
+    // fingerprint) with the footer links pinned at the bottom, always
+    // visible. The main column scrolls on short screens.
+    AuthBackground(modifier = modifier) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp, vertical = 32.dp),
+        ) {
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
+            ) {
+                UnlockHero()
+                if (uiState.unlocked) {
+                    Text(
+                        text = "Vault unlocked",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                } else if (uiState.useBiometric) {
+                    BiometricContent(
+                        onBiometricUnlock = viewModel::onBiometricUnlock,
+                        onUseMasterPassword = viewModel::onUseMasterPassword,
+                    )
+                } else {
+                    PasswordContent(
+                        uiState = uiState,
+                        onPasswordChange = viewModel::onPasswordChange,
+                        onTogglePasswordVisibility = viewModel::onTogglePasswordVisibility,
+                        onUnlockAttempt = viewModel::onUnlockAttempt,
+                        onUseBiometric = viewModel::onUseBiometric,
+                    )
+                }
+            }
+            UnlockFooterLinks(onNavigate = onNavigate)
+        }
+    }
+}
+
+/** Logo tile + "Welcome back" headline and subtitle (Stitch 01). */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun UnlockHero() {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        VexLockLogoTile()
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             Text(
-                text = "Vault unlocked",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
+                text = "Welcome back",
+                style = MaterialTheme.typography.headlineLarge,
+                textAlign = TextAlign.Center,
             )
-        } else if (uiState.useBiometric) {
-            BiometricContent(
-                onBiometricUnlock = viewModel::onBiometricUnlock,
-                onUseMasterPassword = viewModel::onUseMasterPassword,
+            Text(
+                text = "Your vault is locked. Verify your identity to view your passwords.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = 280.dp),
             )
-        } else {
-            PasswordContent(
-                uiState = uiState,
-                onPasswordChange = viewModel::onPasswordChange,
-                onTogglePasswordVisibility = viewModel::onTogglePasswordVisibility,
-                onUnlockAttempt = viewModel::onUnlockAttempt,
-                onNavigate = onNavigate,
+        }
+    }
+}
+
+/** Pinned footer links, always visible (Stitch 01). */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun UnlockFooterLinks(onNavigate: (String) -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.padding(top = 20.dp),
+    ) {
+        TextButton(
+            onClick = { onNavigate(AuthDestinations.RESTORE_RECOVERY_CODE) },
+            modifier = Modifier.height(40.dp),
+        ) {
+            Text(
+                text = "Forgot password? Use recovery code",
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
+        TextButton(
+            onClick = { onNavigate(AuthDestinations.FIRST_LAUNCH) },
+            modifier = Modifier.height(40.dp),
+        ) {
+            Text(
+                text = "New phone? Restore my vault",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -125,25 +222,83 @@ private fun BiometricContent(
     onBiometricUnlock: () -> Unit,
     onUseMasterPassword: () -> Unit,
 ) {
-    IconButton(
-        onClick = onBiometricUnlock,
-        modifier = Modifier.size(72.dp),
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(
-            imageVector = Icons.Filled.Fingerprint,
-            contentDescription = "Unlock with fingerprint",
-            modifier = Modifier.size(48.dp),
-            tint = MaterialTheme.colorScheme.primary,
+        FingerprintButton(onClick = onBiometricUnlock)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = "Tap to unlock with fingerprint",
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Text(
+                text = "Biometric prompt opens automatically",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        OrDivider()
+        VexSecondaryButton(
+            text = "Use master password instead",
+            onClick = onUseMasterPassword,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
-    Text(text = "Tap to unlock with fingerprint", style = MaterialTheme.typography.bodyMedium)
-    Text(
-        text = "Biometric prompt opens automatically",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    TextButton(onClick = onUseMasterPassword, modifier = Modifier.height(48.dp)) {
-        Text(text = "Use master password instead")
+}
+
+/** 80dp bordered circular fingerprint button (Stitch 01). */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun FingerprintButton(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.size(80.dp),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+        shadowElevation = 6.dp,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = Icons.Filled.Fingerprint,
+                contentDescription = "Unlock with fingerprint",
+                modifier = Modifier.size(36.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+/** Ruled "or" divider between the biometric and password paths. */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun OrDivider() {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        HorizontalDivider(
+            modifier = Modifier.weight(1f),
+            color = MaterialTheme.colorScheme.outlineVariant,
+        )
+        Text(
+            text = "or",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        HorizontalDivider(
+            modifier = Modifier.weight(1f),
+            color = MaterialTheme.colorScheme.outlineVariant,
+        )
     }
 }
 
@@ -154,38 +309,47 @@ private fun PasswordContent(
     onPasswordChange: (String) -> Unit,
     onTogglePasswordVisibility: () -> Unit,
     onUnlockAttempt: () -> Unit,
-    onNavigate: (String) -> Unit,
+    onUseBiometric: () -> Unit,
 ) {
-    VexPasswordField(
-        value = uiState.password,
-        onValueChange = onPasswordChange,
-        label = "Master password",
-        visible = uiState.passwordVisible,
-        onToggleVisibility = onTogglePasswordVisibility,
-    )
-    if (uiState.wrongPassword) {
-        Text(
-            text = "Wrong password, try again",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-        )
-    }
-    VexPrimaryButton(
-        text = "Unlock",
-        onClick = onUnlockAttempt,
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxWidth(),
-        enabled = uiState.password.isNotEmpty(),
-    )
-    TextButton(
-        onClick = { onNavigate(AuthDestinations.RESTORE_RECOVERY_CODE) },
-        modifier = Modifier.height(48.dp),
     ) {
-        Text(text = "Forgot password? Use recovery code")
-    }
-    TextButton(
-        onClick = { onNavigate(AuthDestinations.FIRST_LAUNCH) },
-        modifier = Modifier.height(48.dp),
-    ) {
-        Text(text = "New phone? Restore my vault")
+        OrDivider()
+        VexPasswordField(
+            value = uiState.password,
+            onValueChange = onPasswordChange,
+            label = "Master password",
+            visible = uiState.passwordVisible,
+            onToggleVisibility = onTogglePasswordVisibility,
+        )
+        if (uiState.wrongPassword) {
+            Text(
+                text = "Wrong password, try again",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        VexPrimaryButton(
+            text = "Unlock",
+            onClick = onUnlockAttempt,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = uiState.password.isNotEmpty(),
+        )
+        TextButton(
+            onClick = onUseBiometric,
+            modifier =
+                Modifier
+                    .height(48.dp)
+                    .align(Alignment.CenterHorizontally),
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Fingerprint,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(text = "Use fingerprint instead")
+        }
     }
 }

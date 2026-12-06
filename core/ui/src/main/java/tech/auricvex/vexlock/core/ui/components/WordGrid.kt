@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tech.auricvex.vexlock.core.ui.theme.VexLockMonoTypography
 import tech.auricvex.vexlock.core.ui.theme.VexLockShapes
@@ -27,7 +28,11 @@ import tech.auricvex.vexlock.core.ui.theme.VexLockShapes
  * the grid sits in a surface-container-low container card with an
  * outline-variant border; each word is its own surface-container
  * card (12dp corners, outline-variant border) with its number
- * (label-medium, on-surface-variant) and the word in mono.
+ * (label-medium, on-surface-variant) and the word in mono. Spacing
+ * follows the design (8dp container padding, 4dp gaps, 4/8dp cell
+ * padding); the word is single-line with an ellipsis, as the
+ * design's `truncate` — with the design spacing the longest BIP39
+ * words (8 letters) fit, so the ellipsis is only a safety net.
  *
  * Takes [tech.auricvex.vexlock.core.model.RecoveryWords.numbered()]
  * pairs. Built here; screen 05 adopts it in a later wave (it
@@ -50,11 +55,11 @@ fun WordGrid(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             words.chunked(3).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     row.forEach { (number, word) ->
                         Surface(
                             modifier = Modifier.weight(1f),
@@ -69,10 +74,10 @@ fun WordGrid(
                             Row(
                                 modifier =
                                     Modifier.padding(
-                                        horizontal = 12.dp,
-                                        vertical = 10.dp,
+                                        horizontal = 4.dp,
+                                        vertical = 8.dp,
                                     ),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
@@ -83,6 +88,8 @@ fun WordGrid(
                                 Text(
                                     text = word,
                                     style = VexLockMonoTypography.medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }

@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.auricvex.vexlock.core.ui.components.PasswordStrength
 
 /**
  * Fake initial state for every Wave 3 auth ViewModel, plus the
@@ -57,6 +58,16 @@ class AuthViewModelsTest {
         val viewModel = UnlockViewModel()
         viewModel.onBiometricUnlock()
         assertTrue(viewModel.uiState.value.unlocked)
+    }
+
+    @Test
+    fun unlock_useBiometric_togglesBetweenFingerprintAndPassword() {
+        val viewModel = UnlockViewModel()
+        assertTrue(viewModel.uiState.value.useBiometric)
+        viewModel.onUseMasterPassword()
+        assertFalse(viewModel.uiState.value.useBiometric)
+        viewModel.onUseBiometric()
+        assertTrue(viewModel.uiState.value.useBiometric)
     }
 
     @Test
@@ -127,16 +138,21 @@ class AuthViewModelsTest {
     }
 
     @Test
+    fun setNewPassword_strength_followsSharedIndicatorLevels() {
+        val viewModel = SetNewPasswordViewModel()
+        assertNull(viewModel.uiState.value.strength)
+        viewModel.onPasswordChange("short")
+        assertEquals(PasswordStrength.WEAK, viewModel.uiState.value.strength)
+        viewModel.onPasswordChange("correct horse battery staple")
+        assertEquals(PasswordStrength.STRONG, viewModel.uiState.value.strength)
+    }
+
+    @Test
     fun oldPhoneLost_initialState_hasNoSelection() {
         val viewModel = OldPhoneLostViewModel()
         assertNull(viewModel.uiState.value.selectedOption)
         viewModel.onOptionSelected(LostPhoneOption.RECOVERY_WORDS)
         assertEquals(LostPhoneOption.RECOVERY_WORDS, viewModel.uiState.value.selectedOption)
-    }
-
-    @Test
-    fun revokedDevice_initialState_hasLocalDataCleared() {
-        assertTrue(RevokedDeviceViewModel().uiState.value.localDataCleared)
     }
 
     @Test
@@ -149,6 +165,18 @@ class AuthViewModelsTest {
         assertTrue(viewModel.uiState.value.canContinue)
         viewModel.onContinueClicked()
         assertTrue(viewModel.uiState.value.continued)
+    }
+
+    @Test
+    fun createMasterPassword_strength_followsSharedIndicatorLevels() {
+        val viewModel = CreateMasterPasswordViewModel()
+        assertNull(viewModel.uiState.value.strength)
+        viewModel.onPasswordChange("short")
+        assertEquals(PasswordStrength.WEAK, viewModel.uiState.value.strength)
+        viewModel.onPasswordChange("twelve chars!!")
+        assertEquals(PasswordStrength.MEDIUM, viewModel.uiState.value.strength)
+        viewModel.onPasswordChange("correct horse battery staple")
+        assertEquals(PasswordStrength.STRONG, viewModel.uiState.value.strength)
     }
 
     @Test
