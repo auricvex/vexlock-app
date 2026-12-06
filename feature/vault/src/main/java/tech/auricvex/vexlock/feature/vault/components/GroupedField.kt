@@ -78,6 +78,7 @@ fun GroupedField(
         )
     }
 }
+
 /**
  * One grouped container for a set of [GroupedField]s (Stitch 25 / 39
  * card form): a single surface-container-low card with an
@@ -121,4 +122,3 @@ data class GroupedFieldStyle(
     val keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     val trailingIcon: (@Composable () -> Unit)? = null,
 )
-

@@ -11,9 +11,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.delay
-import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
+import tech.auricvex.vexlock.core.ui.components.VexLockCloseScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
-import tech.auricvex.vexlock.core.ui.components.VexTopBarNavigation
 import tech.auricvex.vexlock.feature.vault.components.FavouriteLabel
 import tech.auricvex.vexlock.feature.vault.components.FavouriteStarButton
 import tech.auricvex.vexlock.feature.vault.components.NoteFormContent
@@ -44,10 +43,9 @@ fun EditNoteScreen(
         }
     }
 
-    VexLockScaffold(
+    VexLockCloseScaffold(
         title = "Edit note",
-        onNavigateUp = onNavigateUp,
-        navigation = VexTopBarNavigation.CLOSE,
+        onClose = onNavigateUp,
         actions = {
             SaveCheckButton(
                 onClick = viewModel::onSave,
@@ -65,7 +63,7 @@ fun EditNoteScreen(
                 text = "This item could not be found.",
                 style = MaterialTheme.typography.bodyLarge,
             )
-            return@VexLockScaffold
+            return@VexLockCloseScaffold
         }
         NoteFormContent(
             formState = state.form,

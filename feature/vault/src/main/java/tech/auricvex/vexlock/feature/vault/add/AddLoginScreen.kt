@@ -8,9 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.delay
-import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
+import tech.auricvex.vexlock.core.ui.components.VexLockCloseScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
-import tech.auricvex.vexlock.core.ui.components.VexTopBarNavigation
 import tech.auricvex.vexlock.feature.vault.VaultDestinations
 import tech.auricvex.vexlock.feature.vault.components.FavouriteLabel
 import tech.auricvex.vexlock.feature.vault.components.FavouriteStarButton
@@ -38,10 +37,9 @@ fun AddLoginScreen(
         }
     }
 
-    VexLockScaffold(
+    VexLockCloseScaffold(
         title = "New login",
-        onNavigateUp = onNavigateUp,
-        navigation = VexTopBarNavigation.CLOSE,
+        onClose = onNavigateUp,
         actions = {
             SaveCheckButton(
                 onClick = viewModel::onSave,

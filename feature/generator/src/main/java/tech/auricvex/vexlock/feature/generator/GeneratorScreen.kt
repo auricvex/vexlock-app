@@ -24,12 +24,9 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -44,14 +41,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.delay
-import tech.auricvex.vexlock.core.model.GeneratorSettings
 import tech.auricvex.vexlock.core.ui.components.PasswordStrength
 import tech.auricvex.vexlock.core.ui.components.PasswordStrengthIndicator
 import tech.auricvex.vexlock.core.ui.components.VexIconButton
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
 import tech.auricvex.vexlock.core.ui.theme.VexLockMonoTypography
 import tech.auricvex.vexlock.core.ui.theme.VexLockShapes
-import kotlin.math.roundToInt
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
 // function-naming flags them, so these are suppressed, not renamed.
@@ -118,25 +113,44 @@ fun GeneratorScreen(
                     onWordsChange = viewModel::onPassphraseWordsChange,
                 )
             }
-            VexPrimaryButton(
-                text =
-                    if (state.mode == GeneratorMode.PASSWORD) {
-                        "Use this password"
-                    } else {
-                        "Use this passphrase"
-                    },
-                onClick = viewModel::onUsePassword,
-                modifier = Modifier.fillMaxWidth(),
+            GeneratorSheetActions(
+                mode = state.mode,
+                copied = state.copied,
+                used = state.used,
+                onUsePassword = viewModel::onUsePassword,
+                onUsePassphrasePreview = viewModel::onUsePassphrasePreview,
             )
-            PassphrasePreviewCard(onUse = viewModel::onUsePassphrasePreview)
-            if (state.copied || state.used) {
-                Text(
-                    text = "Password copied",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
+    }
+}
+
+/** Use CTA, passphrase preview card, and the copy confirmation. */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun ColumnScope.GeneratorSheetActions(
+    mode: GeneratorMode,
+    copied: Boolean,
+    used: Boolean,
+    onUsePassword: () -> Unit,
+    onUsePassphrasePreview: () -> Unit,
+) {
+    VexPrimaryButton(
+        text =
+            if (mode == GeneratorMode.PASSWORD) {
+                "Use this password"
+            } else {
+                "Use this passphrase"
+            },
+        onClick = onUsePassword,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    PassphrasePreviewCard(onUse = onUsePassphrasePreview)
+    if (copied || used) {
+        Text(
+            text = "Password copied",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -269,8 +283,7 @@ private fun GeneratorModeTab(
                     } else {
                         Color.Transparent
                     },
-                )
-                .clickable(onClick = onClick),
+                ).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -283,167 +296,6 @@ private fun GeneratorModeTab(
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
         )
-    }
-}
-
-/** One grouped options container (Stitch 30). */
-@Suppress("ktlint:standard:function-naming")
-@Composable
-private fun GeneratorOptionsCard(
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = VexLockShapes.card,
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            ),
-        border =
-            BorderStroke(
-                1.dp,
-                MaterialTheme.colorScheme.outlineVariant,
-            ),
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            content = content,
-        )
-    }
-}
-
-/** Length slider + symbols toggle for password mode. */
-@Suppress("ktlint:standard:function-naming")
-@Composable
-private fun ColumnScope.PasswordControls(
-    settings: GeneratorSettings,
-    onLengthChange: (Int) -> Unit,
-    onSymbolsChange: (Boolean) -> Unit,
-) {
-    GeneratorOptionsCard {
-        Column(
-            modifier = Modifier.padding(vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "Length",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text = settings.length.toString(),
-                    style = VexLockMonoTypography.medium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-            // Continuous slider (steps = 0): discrete steps render a
-            // tick at every stop, which reads as a dotted track.
-            Slider(
-                value = settings.length.toFloat(),
-                onValueChange = { onLengthChange(it.roundToInt()) },
-                valueRange =
-                    GeneratorSettings.MIN_PASSWORD_LENGTH.toFloat()..GeneratorSettings.MAX_PASSWORD_LENGTH.toFloat(),
-                steps = 0,
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = GeneratorSettings.MIN_PASSWORD_LENGTH.toString(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = GeneratorSettings.MAX_PASSWORD_LENGTH.toString(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Include symbols",
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                Text(
-                    text = "At least one character per class",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(
-                checked = settings.symbols,
-                onCheckedChange = onSymbolsChange,
-            )
-        }
-    }
-}
-
-/** Word-count slider for passphrase mode. */
-@Suppress("ktlint:standard:function-naming")
-@Composable
-private fun ColumnScope.PassphraseControls(
-    words: Int,
-    onWordsChange: (Int) -> Unit,
-) {
-    GeneratorOptionsCard {
-        Column(
-            modifier = Modifier.padding(vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "Words",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text = words.toString(),
-                    style = VexLockMonoTypography.medium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-            // Continuous slider (steps = 0): see PasswordControls.
-            Slider(
-                value = words.toFloat(),
-                onValueChange = { onWordsChange(it.roundToInt()) },
-                valueRange =
-                    GeneratorSettings.MIN_PASSPHRASE_WORDS.toFloat()..GeneratorSettings.MAX_PASSPHRASE_WORDS.toFloat(),
-                steps = 0,
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = "${GeneratorSettings.MIN_PASSPHRASE_WORDS} words",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = "${GeneratorSettings.MAX_PASSPHRASE_WORDS} words",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
     }
 }
 

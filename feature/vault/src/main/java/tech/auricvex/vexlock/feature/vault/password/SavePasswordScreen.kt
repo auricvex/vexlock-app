@@ -21,8 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
-import tech.auricvex.vexlock.core.ui.components.VexTopBarNavigation
+import tech.auricvex.vexlock.core.ui.components.VexLockCloseScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
 import tech.auricvex.vexlock.core.ui.components.VexSecondaryButton
 import tech.auricvex.vexlock.core.ui.theme.VexLockMonoTypography
@@ -50,10 +49,9 @@ fun SavePasswordScreen(
         }
     }
 
-    VexLockScaffold(
+    VexLockCloseScaffold(
         title = "Autofill prompt",
-        onNavigateUp = onNavigateUp,
-        navigation = VexTopBarNavigation.CLOSE,
+        onClose = onNavigateUp,
         actions = { Spacer(modifier = Modifier.size(40.dp)) },
     ) {
         Column(

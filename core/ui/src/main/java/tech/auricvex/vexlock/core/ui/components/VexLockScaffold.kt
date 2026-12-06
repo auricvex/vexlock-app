@@ -22,17 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import tech.auricvex.vexlock.core.ui.theme.LocalVexLockSpacing
 
-/**
- * Which navigation icon the shared scaffold renders in the top app
- * bar. [BACK] is the plain back arrow (the default everywhere);
- * [CLOSE] is a close (×) in a filled circular container, tinted
- * primary — the Stitch add / edit / prompt screens (07, 25, 26, 27,
- * 30, 36, 38, 39, 40) close instead of going back.
- */
-enum class VexTopBarNavigation {
-    BACK,
-    CLOSE,
-}
+// @Composable functions use PascalCase by Compose convention; ktlint 1.5
+// function-naming flags them, so these are suppressed, not renamed.
 
 /**
  * Shared screen scaffold for feature screens: a top app bar with an
@@ -41,16 +32,73 @@ enum class VexTopBarNavigation {
  * Screens that need a snackbar host or FAB wrap this in their own
  * Scaffold instead of growing this helper.
  */
-@OptIn(ExperimentalMaterial3Api::class)
-// @Composable functions use PascalCase by Compose convention; ktlint 1.5
-// function-naming flags them, so this one is suppressed, not renamed.
 @Suppress("ktlint:standard:function-naming")
 @Composable
 fun VexLockScaffold(
     title: String,
     modifier: Modifier = Modifier,
     onNavigateUp: (() -> Unit)? = null,
-    navigation: VexTopBarNavigation = VexTopBarNavigation.BACK,
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    VexLockScaffoldLayout(
+        title = title,
+        modifier = modifier,
+        navigationIcon = {
+            if (onNavigateUp != null) {
+                IconButton(onClick = onNavigateUp) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                    )
+                }
+            }
+        },
+        actions = actions,
+        content = content,
+    )
+}
+
+/**
+ * The close variant of [VexLockScaffold]: a close (×) in a filled
+ * circular container, tinted primary, instead of the back arrow —
+ * the Stitch add / edit / prompt screens (07, 25, 26, 27, 36, 38,
+ * 39, 40) close instead of going back. A separate function (rather
+ * than a flag on [VexLockScaffold]) keeps both parameter lists short.
+ */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+fun VexLockCloseScaffold(
+    title: String,
+    modifier: Modifier = Modifier,
+    onClose: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    VexLockScaffoldLayout(
+        title = title,
+        modifier = modifier,
+        navigationIcon = {
+            VexIconButton(
+                imageVector = Icons.Filled.Close,
+                contentDescription = "Close",
+                onClick = onClose,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        },
+        actions = actions,
+        content = content,
+    )
+}
+
+/** Shared layout for [VexLockScaffold] and [VexLockCloseScaffold]. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun VexLockScaffoldLayout(
+    title: String,
+    modifier: Modifier = Modifier,
+    navigationIcon: @Composable () -> Unit,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -60,28 +108,7 @@ fun VexLockScaffold(
         topBar = {
             TopAppBar(
                 title = { Text(title, style = MaterialTheme.typography.titleLarge) },
-                navigationIcon = {
-                    if (onNavigateUp != null) {
-                        when (navigation) {
-                            VexTopBarNavigation.BACK -> {
-                                IconButton(onClick = onNavigateUp) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = "Back",
-                                    )
-                                }
-                            }
-                            VexTopBarNavigation.CLOSE -> {
-                                VexIconButton(
-                                    imageVector = Icons.Filled.Close,
-                                    contentDescription = "Close",
-                                    onClick = onNavigateUp,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                        }
-                    }
-                },
+                navigationIcon = navigationIcon,
                 actions = actions,
             )
         },
