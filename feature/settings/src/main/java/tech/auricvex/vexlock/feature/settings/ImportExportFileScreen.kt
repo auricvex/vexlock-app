@@ -46,43 +46,60 @@ fun ImportExportFileScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         SettingsSectionTitle(text = "24-word recovery code")
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            state.words.chunked(2).forEachIndexed { rowIndex, row ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    row.forEachIndexed { columnIndex, word ->
-                        val index = rowIndex * 2 + columnIndex
-                        OutlinedTextField(
-                            value = word,
-                            onValueChange = { viewModel.onWordChange(index, it) },
-                            label = {
-                                Text(
-                                    text = (index + 1).toString().padStart(2, '0'),
-                                    style = VexLockMonoTypography.medium,
-                                )
-                            },
-                            singleLine = true,
-                            textStyle = VexLockMonoTypography.medium,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-            }
-        }
+        ImportExportWordGrid(
+            words = state.words,
+            onWordChange = viewModel::onWordChange,
+        )
         SettingsRow(
             title = "Only your 24-word recovery code opens this file.",
             onClick = null,
             icon = Icons.Filled.Key,
         )
-        VexPrimaryButton(text = "Review import", onClick = viewModel::onReviewImport)
+        VexPrimaryButton(
+            text = "Review import",
+            onClick = viewModel::onReviewImport,
+            modifier = Modifier.fillMaxWidth(),
+        )
         if (state.reviewed) {
             Text(
                 text = "${state.itemCount} items ready to import.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = semanticColors.success,
             )
+        }
+    }
+}
+
+/** The 24-word recovery-code grid (2 columns x 12 rows) for screen 35. */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun ImportExportWordGrid(
+    words: List<String>,
+    onWordChange: (Int, String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        words.chunked(2).forEachIndexed { rowIndex, row ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                row.forEachIndexed { columnIndex, word ->
+                    val index = rowIndex * 2 + columnIndex
+                    OutlinedTextField(
+                        value = word,
+                        onValueChange = { onWordChange(index, it) },
+                        label = {
+                            Text(
+                                text = (index + 1).toString().padStart(2, '0'),
+                                style = VexLockMonoTypography.medium,
+                            )
+                        },
+                        singleLine = true,
+                        textStyle = VexLockMonoTypography.medium,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
     }
 }

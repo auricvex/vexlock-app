@@ -30,9 +30,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import tech.auricvex.vexlock.core.ui.components.VexDestructiveButton
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
-import tech.auricvex.vexlock.core.ui.components.VexSecondaryButton
 import tech.auricvex.vexlock.core.ui.theme.VexLockMonoTypography
 import javax.inject.Inject
 
@@ -175,7 +175,7 @@ private fun ApprovalActions(
         modifier = Modifier.fillMaxWidth(),
         enabled = !uiState.approved,
     )
-    VexSecondaryButton(
+    VexDestructiveButton(
         text = "Reject",
         onClick = viewModel::onRejectClicked,
         modifier = Modifier.fillMaxWidth(),

@@ -23,8 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import tech.auricvex.vexlock.core.ui.components.VexDestructiveButton
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
-import tech.auricvex.vexlock.core.ui.components.VexSecondaryButton
+import tech.auricvex.vexlock.core.ui.components.VexPillButton
 import tech.auricvex.vexlock.core.ui.theme.LocalVexLockSemanticColors
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
@@ -52,7 +53,7 @@ fun DevicesScreen(
                 onSignOut = { viewModel.onSignOutDevice(row.device) },
             )
         }
-        VexSecondaryButton(
+        VexDestructiveButton(
             text = "Sign out everywhere",
             onClick = viewModel::onSignOutEverywhere,
             modifier = Modifier.fillMaxWidth(),
@@ -122,10 +123,10 @@ private fun DeviceRow(
                         .heightIn(min = 48.dp),
             ) {
                 Spacer(modifier = Modifier.weight(1f))
-                VexSecondaryButton(text = "Rename", onClick = onRename)
+                VexPillButton(text = "Rename", onClick = onRename)
                 Spacer(modifier = Modifier.width(8.dp))
                 if (!row.device.isCurrentDevice && !row.signedOut) {
-                    VexSecondaryButton(text = "Sign out", onClick = onSignOut)
+                    VexPillButton(text = "Sign out", onClick = onSignOut, destructive = true)
                 }
             }
         }

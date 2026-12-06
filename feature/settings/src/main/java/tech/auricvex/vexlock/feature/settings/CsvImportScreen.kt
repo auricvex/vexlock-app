@@ -1,5 +1,6 @@
 package tech.auricvex.vexlock.feature.settings
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material3.MaterialTheme
@@ -7,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
@@ -52,7 +54,11 @@ fun CsvImportScreen(
         InfoCard(
             text = "Bad rows are skipped and counted. Nothing is imported until you confirm.",
         )
-        VexPrimaryButton(text = "Review import", onClick = viewModel::onReviewImport)
+        VexPrimaryButton(
+            text = "Review import",
+            onClick = viewModel::onReviewImport,
+            modifier = Modifier.fillMaxWidth(),
+        )
         if (state.reviewed) {
             Text(
                 text =

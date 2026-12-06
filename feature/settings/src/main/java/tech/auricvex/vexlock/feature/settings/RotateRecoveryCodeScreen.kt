@@ -40,6 +40,7 @@ fun RotateRecoveryCodeScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         WarningCard(
+            tone = WarningTone.Warning,
             title = "Your old 24-word code stops working",
             text =
                 "Any paper copy or encrypted QR of your previous 24 words will no longer " +

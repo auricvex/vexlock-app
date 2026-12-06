@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
-import tech.auricvex.vexlock.core.ui.components.VexSecondaryButton
+import tech.auricvex.vexlock.core.ui.components.VexPillButton
 import tech.auricvex.vexlock.core.ui.theme.LocalVexLockSemanticColors
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
@@ -114,7 +114,7 @@ private fun SecurityStepRow(
                     color = semanticColors.success,
                 )
             } else if (step.actionLabel != null && onActionClick != null) {
-                VexSecondaryButton(text = step.actionLabel, onClick = onActionClick)
+                VexPillButton(text = step.actionLabel, onClick = onActionClick)
             }
         }
     }
