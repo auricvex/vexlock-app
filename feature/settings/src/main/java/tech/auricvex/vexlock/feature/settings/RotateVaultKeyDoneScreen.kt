@@ -44,7 +44,6 @@ fun RotateVaultKeyDoneScreen(
     viewModel: RotateVaultKeyDoneViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
-    val semanticColors = LocalVexLockSemanticColors.current
     Scaffold { padding ->
         Column(
             modifier =
@@ -56,39 +55,7 @@ fun RotateVaultKeyDoneScreen(
             verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier =
-                    Modifier
-                        .size(96.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                            shape = CircleShape,
-                        )
-                        .border(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant,
-                            shape = CircleShape,
-                        ),
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier =
-                        Modifier
-                            .size(64.dp)
-                            .background(
-                                color = semanticColors.successContainer,
-                                shape = CircleShape,
-                            ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.CheckCircle,
-                        contentDescription = null,
-                        tint = semanticColors.onSuccessContainer,
-                        modifier = Modifier.size(36.dp),
-                    )
-                }
-            }
+            VaultKeyRotatedBadge()
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -109,6 +76,46 @@ fun RotateVaultKeyDoneScreen(
                 text = "Back to settings",
                 onClick = { onNavigate(SettingsDestinations.SETTINGS) },
                 modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+/** Large double-circle success badge (screen 23). */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun VaultKeyRotatedBadge() {
+    val semanticColors = LocalVexLockSemanticColors.current
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+            Modifier
+                .size(96.dp)
+                .background(
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = CircleShape,
+                )
+                .border(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    shape = CircleShape,
+                ),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier =
+                Modifier
+                    .size(64.dp)
+                    .background(
+                        color = semanticColors.successContainer,
+                        shape = CircleShape,
+                    ),
+        ) {
+            Icon(
+                imageVector = Icons.Filled.CheckCircle,
+                contentDescription = null,
+                tint = semanticColors.onSuccessContainer,
+                modifier = Modifier.size(36.dp),
             )
         }
     }

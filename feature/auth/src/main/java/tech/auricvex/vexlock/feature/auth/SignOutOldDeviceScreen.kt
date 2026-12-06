@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Smartphone
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -189,8 +190,11 @@ private fun SignOutActions(
                 text = "Sign out old device",
                 onClick = viewModel::onSignOutOldDevice,
                 modifier = Modifier.fillMaxWidth(),
-                containerColor = VexViolet,
-                contentColor = Color.White,
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = VexViolet,
+                        contentColor = Color.White,
+                    ),
             )
             TextButton(
                 onClick = viewModel::onKeepSignedIn,

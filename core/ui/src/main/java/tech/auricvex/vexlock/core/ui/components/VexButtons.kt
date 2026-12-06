@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -14,7 +15,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import tech.auricvex.vexlock.core.ui.theme.VexLockShapes
@@ -28,10 +28,10 @@ import tech.auricvex.vexlock.core.ui.theme.VexLockShapes
  * (pass `Modifier.fillMaxWidth()`); content-width where the design
  * does not (screen 06 "Add your first login", screen 09 "Done").
  * An optional leading [icon] (screen 06's add icon, screen 17's QR
- * icon) renders before the label. [containerColor]/[contentColor]
- * override the theme primary only where a design hardcodes its own
- * colour (screen 42's saturated brand violet #6D28D9); they default
- * to the theme primary / on-primary.
+ * icon) renders before the label. [colors] overrides the theme
+ * primary only where a design hardcodes its own colours (screen 42
+ * hardcodes saturated brand violet #6D28D9 with white text); it
+ * defaults to the theme primary / on-primary.
  */
 @Suppress("ktlint:standard:function-naming")
 @Composable
@@ -41,19 +41,14 @@ fun VexPrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     icon: ImageVector? = null,
-    containerColor: Color? = null,
-    contentColor: Color? = null,
+    colors: ButtonColors = ButtonDefaults.buttonColors(),
 ) {
     Button(
         onClick = onClick,
         modifier = modifier.height(48.dp),
         enabled = enabled,
         shape = VexLockShapes.button,
-        colors =
-            ButtonDefaults.buttonColors(
-                containerColor = containerColor ?: MaterialTheme.colorScheme.primary,
-                contentColor = contentColor ?: MaterialTheme.colorScheme.onPrimary,
-            ),
+        colors = colors,
         contentPadding = PaddingValues(horizontal = 16.dp),
     ) {
         if (icon != null) {
