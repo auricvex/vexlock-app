@@ -1,6 +1,8 @@
 package tech.auricvex.vexlock.feature.vault.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,6 +18,8 @@ import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,9 +31,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import tech.auricvex.vexlock.core.ui.components.VexIconButton
 import tech.auricvex.vexlock.core.ui.theme.VexLockMonoTypography
+import tech.auricvex.vexlock.core.ui.theme.VexLockShapes
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
 // function-naming flags them, so these are suppressed, not renamed.
@@ -108,19 +117,45 @@ fun PasswordField(
     )
 }
 
-/** Small section label used above each group of fields. */
+/**
+ * Small section label used above each group of fields. An optional
+ * leading [icon] renders before the label (Stitch 02 "Favourites"
+ * star, tinted [iconTint]).
+ */
 @Suppress("ktlint:standard:function-naming")
 @Composable
 fun SectionHeader(
     text: String,
     modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    iconTint: Color = Color.Unspecified,
 ) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier,
-    )
+    if (icon == null) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = modifier,
+        )
+    } else {
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconTint,
+                modifier = Modifier.size(16.dp),
+            )
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 /** Favourite star, 48dp touch target, filled when the item is a favourite. */
@@ -158,15 +193,19 @@ fun FavouriteStarButton(
     }
 }
 
-/** TOTP countdown ring: seconds remaining in the current 30-second step. */
+/**
+ * TOTP countdown ring: seconds remaining in the current 30-second
+ * step. [size] is 64dp by default; Stitch 03's ring is 44dp.
+ */
 @Suppress("ktlint:standard:function-naming")
 @Composable
 fun TotpCountdownRing(
     secondsRemaining: Int,
     modifier: Modifier = Modifier,
+    size: Dp = 64.dp,
 ) {
     Box(
-        modifier = modifier.size(64.dp),
+        modifier = modifier.size(size),
         contentAlignment = Alignment.Center,
     ) {
         CircularProgressIndicator(
@@ -244,7 +283,12 @@ fun SyncNoteRow(text: String) {
     }
 }
 
-/** Labelled value row with a copy button (item detail screen). */
+/**
+ * Labelled value row with a copy button in a filled circular
+ * container (item detail screen). Pass [trailing] to render a
+ * different trailing action instead of the copy button — the
+ * Website row opens the site (Stitch 03), it does not copy.
+ */
 @Suppress("ktlint:standard:function-naming")
 @Composable
 fun DetailRow(
@@ -253,6 +297,7 @@ fun DetailRow(
     onCopy: () -> Unit,
     modifier: Modifier = Modifier,
     mono: Boolean = false,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -275,11 +320,40 @@ fun DetailRow(
                     },
             )
         }
-        IconButton(onClick = onCopy) {
-            Icon(
+        if (trailing != null) {
+            trailing()
+        } else {
+            VexIconButton(
                 imageVector = Icons.Filled.ContentCopy,
                 contentDescription = "Copy $label",
+                onClick = onCopy,
             )
         }
+    }
+}
+
+/**
+ * One shared container for a group of detail rows (Stitch 03):
+ * a single surface-container-low card with an outline-variant
+ * border. Callers put outline-variant [HorizontalDivider]s between
+ * the rows; rows carry their own horizontal padding so the
+ * dividers run edge to edge.
+ */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+fun DetailGroup(
+    content: @Composable ColumnScope.() -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = VexLockShapes.card,
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(content = content)
     }
 }
