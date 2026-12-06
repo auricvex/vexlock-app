@@ -7,8 +7,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import tech.auricvex.vexlock.core.model.GeneratorSettings
+import java.security.SecureRandom
 import javax.inject.Inject
-import kotlin.random.Random
+import kotlin.random.asKotlinRandom
 
 /** How the generator builds output (screen 30, spec §4.7). */
 enum class GeneratorMode {
@@ -18,9 +19,11 @@ enum class GeneratorMode {
 
 /**
  * Small built-in word list for fake passphrases. Phase 2 only: the
- * real generator (Phase 4) takes its words from vexlock-core. This
- * list is intentionally short and English-only; it is demo data, not
- * a security boundary.
+ * real generator (Phase 4) takes its words from vexlock-core (BIP39
+ * list) and its randomness from the core RNG. This list is
+ * intentionally short (48 words) and English-only; 4 words from it
+ * is only ~22 bits of entropy, so it must not ship past Phase 2.
+ * It is demo data, not a security boundary.
  */
 internal val FAKE_PASSPHRASE_WORDS: List<String> =
     listOf(
@@ -85,7 +88,7 @@ data class GeneratorUiState(
 /**
  * ViewModel for screen 30, Password Generator. Phase 2: FAKE
  * generation only — the password / passphrase is generated locally
- * with [Random] from a small built-in word list. No calls into
+ * with [SecureRandom] from a small built-in word list. No calls into
  * vexlock-core; real generation lands in Phase 4.
  *
  * Passwords are 12–128 chars (default 20) with a symbols toggle and
@@ -169,7 +172,7 @@ class GeneratorViewModel
 internal fun generate(
     settings: GeneratorSettings,
     mode: GeneratorMode,
-    random: Random = Random.Default,
+    random: SecureRandom = SecureRandom(),
 ): String =
     when (mode) {
         GeneratorMode.PASSWORD -> generatePassword(settings, random)
@@ -183,32 +186,38 @@ internal fun generate(
  */
 internal fun generatePassword(
     settings: GeneratorSettings,
-    random: Random = Random.Default,
+    random: SecureRandom = SecureRandom(),
 ): String {
+    // Kotlin's CharSequence.random / shuffle take kotlin.random.Random;
+    // SecureRandom is a java.util.Random, bridged via asKotlinRandom.
+    val rng = random.asKotlinRandom()
     val lower = "abcdefghijklmnopqrstuvwxyz"
     val upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     val digits = "0123456789"
     val symbols = "!@#$%^&*()-_=+[]{};:,.?"
     val required =
         mutableListOf(
-            lower.random(random),
-            upper.random(random),
-            digits.random(random),
+            lower.random(rng),
+            upper.random(rng),
+            digits.random(rng),
         )
     if (settings.symbols) {
-        required.add(symbols.random(random))
+        required.add(symbols.random(rng))
     }
     val pool = lower + upper + digits + if (settings.symbols) symbols else ""
     val chars = required.toMutableList()
     repeat(settings.length - required.size) {
-        chars.add(pool.random(random))
+        chars.add(pool.random(rng))
     }
-    chars.shuffle(random)
+    chars.shuffle(rng)
     return chars.joinToString("")
 }
 
 /** Fake passphrase: [wordCount] words from [FAKE_PASSPHRASE_WORDS], hyphen-joined. */
 internal fun generatePassphrase(
     wordCount: Int,
-    random: Random = Random.Default,
-): String = List(wordCount) { FAKE_PASSPHRASE_WORDS.random(random) }.joinToString("-")
+    random: SecureRandom = SecureRandom(),
+): String {
+    val rng = random.asKotlinRandom()
+    return List(wordCount) { FAKE_PASSPHRASE_WORDS.random(rng) }.joinToString("-")
+}

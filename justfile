@@ -85,9 +85,12 @@ bindings:
 android-build:
     ./gradlew :library:assembleRelease :app:assembleDebug
 
-# Lint, detekt and ktlint on the hand-written Kotlin only.
+# Unit tests, lint, detekt and ktlint on the hand-written Kotlin
+# only. Unit tests are part of this recipe because spec §6.7
+# requires testDebugUnitTest green (review fix 1); :core:model is a
+# JVM module, so its unit tests run as :core:model:test.
 android-check:
-    ./gradlew :library:lintRelease :app:lintDebug :core:ui:lintDebug :core:data:lintDebug :feature:vault:lintDebug :feature:auth:lintDebug :feature:settings:lintDebug :feature:generator:lintDebug :library:detekt :app:detekt :core:ui:detekt :core:data:detekt :feature:vault:detekt :feature:auth:detekt :feature:settings:detekt :feature:generator:detekt :library:ktlintCheck :app:ktlintCheck :core:model:ktlintCheck :core:ui:ktlintCheck :core:data:ktlintCheck :feature:vault:ktlintCheck :feature:auth:ktlintCheck :feature:settings:ktlintCheck :feature:generator:ktlintCheck
+    ./gradlew :app:testDebugUnitTest :library:testDebugUnitTest :core:ui:testDebugUnitTest :core:data:testDebugUnitTest :feature:vault:testDebugUnitTest :feature:auth:testDebugUnitTest :feature:settings:testDebugUnitTest :feature:generator:testDebugUnitTest :core:model:test :library:lintRelease :app:lintDebug :core:ui:lintDebug :core:data:lintDebug :feature:vault:lintDebug :feature:auth:lintDebug :feature:settings:lintDebug :feature:generator:lintDebug :library:detekt :app:detekt :core:ui:detekt :core:data:detekt :feature:vault:detekt :feature:auth:detekt :feature:settings:detekt :feature:generator:detekt :library:ktlintCheck :app:ktlintCheck :core:model:ktlintCheck :core:ui:ktlintCheck :core:data:ktlintCheck :feature:vault:ktlintCheck :feature:auth:ktlintCheck :feature:settings:ktlintCheck :feature:generator:ktlintCheck
 
 # Verify 16 KB page alignment on the release .so files.
 check-16k:

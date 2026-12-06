@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.auricvex.vexlock.core.model.GeneratorSettings
-import kotlin.random.Random
+import java.security.SecureRandom
 
 class GeneratorViewModelTest {
     @Test
@@ -24,7 +24,7 @@ class GeneratorViewModelTest {
 
     @Test
     fun generatePassword_seeded_hasOneCharPerClass() {
-        val password = generatePassword(GeneratorSettings(), Random(0))
+        val password = generatePassword(GeneratorSettings(), SecureRandom(byteArrayOf(0)))
 
         assertEquals(GeneratorSettings.DEFAULT_PASSWORD_LENGTH, password.length)
         assertPasswordHasAllClasses(password, symbols = true)
@@ -149,7 +149,7 @@ class GeneratorViewModelTest {
 
     @Test
     fun generatePassphrase_seeded_wordsFromList() {
-        val passphrase = generatePassphrase(4, Random(1))
+        val passphrase = generatePassphrase(4, SecureRandom(byteArrayOf(1)))
         val words = passphrase.split("-")
 
         assertEquals(4, words.size)

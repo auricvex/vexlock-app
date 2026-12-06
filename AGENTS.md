@@ -177,3 +177,15 @@ android-jetpack-compose-template. Build-logic precedence:
 - The placeholder `rust/vexlock-app` crate is deleted. The UniFFI
   library IS `vexlock-core`, consumed as a git submodule at
   `rust/vexlock-core/`, pinned to tag `v0.1.0` (Phase 0).
+
+## Phase 2 notes (2026-12-06, review fix 1)
+
+- **Room in Phase 2 is a deliberate, documented scope extension,
+  not a bug.** `core/data` provides a real `VexLockDatabase` + DAO
+  in main source (`DataModule`) even though the Phase 2 scope says
+  no Room queries: spec §6.7 requires the plaintext check against a
+  real database, so the entities/DAO + Hilt providers exist to make
+  that check meaningful. Nothing injects them (Hilt providers are
+  lazy) and no ViewModel or screen touches Room in Phase 2; the
+  providers stay unused until Phase 4, when the real repository
+  lands. Do not delete them as "dead code".
