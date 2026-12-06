@@ -2,10 +2,6 @@ package tech.auricvex.vexlock.feature.vault.edit
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -18,9 +14,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.delay
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
+import tech.auricvex.vexlock.core.ui.components.VexTopBarNavigation
 import tech.auricvex.vexlock.feature.vault.VaultDestinations
+import tech.auricvex.vexlock.feature.vault.components.FavouriteLabel
 import tech.auricvex.vexlock.feature.vault.components.FavouriteStarButton
 import tech.auricvex.vexlock.feature.vault.components.LoginFormContent
+import tech.auricvex.vexlock.feature.vault.components.SaveCheckButton
 import tech.auricvex.vexlock.feature.vault.components.SavedMessage
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
@@ -51,6 +50,7 @@ fun EditLoginScreen(
     VexLockScaffold(
         title = "Edit login",
         onNavigateUp = onNavigateUp,
+        navigation = VexTopBarNavigation.CLOSE,
         actions = {
             EditLoginActions(
                 state = state,
@@ -90,26 +90,18 @@ fun EditLoginScreen(
     }
 }
 
-/** Top-bar actions: save check, "Favourited" label, favourite star. */
+/** Top-bar actions: save check, favourites label, favourite star. */
 @Suppress("ktlint:standard:function-naming")
 @Composable
 private fun RowScope.EditLoginActions(
     state: EditLoginUiState,
     viewModel: EditLoginViewModel,
 ) {
-    IconButton(onClick = viewModel::onSave) {
-        Icon(
-            imageVector = Icons.Filled.Check,
-            contentDescription = "Save changes",
-        )
-    }
-    if (state.form.favourite) {
-        Text(
-            text = "Favourited",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
-    }
+    SaveCheckButton(
+        onClick = viewModel::onSave,
+        contentDescription = "Save changes",
+    )
+    FavouriteLabel(favourite = state.form.favourite)
     FavouriteStarButton(
         favourite = state.form.favourite,
         onToggle = viewModel::onToggleFavourite,

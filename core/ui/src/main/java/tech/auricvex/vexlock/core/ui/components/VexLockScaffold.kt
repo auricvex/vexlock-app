@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,6 +21,18 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import tech.auricvex.vexlock.core.ui.theme.LocalVexLockSpacing
+
+/**
+ * Which navigation icon the shared scaffold renders in the top app
+ * bar. [BACK] is the plain back arrow (the default everywhere);
+ * [CLOSE] is a close (×) in a filled circular container, tinted
+ * primary — the Stitch add / edit / prompt screens (07, 25, 26, 27,
+ * 30, 36, 38, 39, 40) close instead of going back.
+ */
+enum class VexTopBarNavigation {
+    BACK,
+    CLOSE,
+}
 
 /**
  * Shared screen scaffold for feature screens: a top app bar with an
@@ -37,6 +50,7 @@ fun VexLockScaffold(
     title: String,
     modifier: Modifier = Modifier,
     onNavigateUp: (() -> Unit)? = null,
+    navigation: VexTopBarNavigation = VexTopBarNavigation.BACK,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -48,11 +62,23 @@ fun VexLockScaffold(
                 title = { Text(title, style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     if (onNavigateUp != null) {
-                        IconButton(onClick = onNavigateUp) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
-                            )
+                        when (navigation) {
+                            VexTopBarNavigation.BACK -> {
+                                IconButton(onClick = onNavigateUp) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = "Back",
+                                    )
+                                }
+                            }
+                            VexTopBarNavigation.CLOSE -> {
+                                VexIconButton(
+                                    imageVector = Icons.Filled.Close,
+                                    contentDescription = "Close",
+                                    onClick = onNavigateUp,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                         }
                     }
                 },

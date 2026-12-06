@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Star
@@ -159,7 +160,7 @@ fun SectionHeader(
     }
 }
 
-/** Favourite star, 48dp touch target, filled when the item is a favourite. */
+/** Favourite star in a filled circular container (Stitch add / edit headers). */
 @Suppress("ktlint:standard:function-naming")
 @Composable
 fun FavouriteStarButton(
@@ -167,31 +168,73 @@ fun FavouriteStarButton(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    IconButton(
+    VexIconButton(
+        imageVector =
+            if (favourite) {
+                Icons.Filled.Star
+            } else {
+                Icons.Filled.StarBorder
+            },
+        contentDescription =
+            if (favourite) {
+                "Remove from favourites"
+            } else {
+                "Add to favourites"
+            },
         onClick = onToggle,
-        modifier = modifier.size(48.dp),
-    ) {
-        Icon(
-            imageVector =
-                if (favourite) {
-                    Icons.Filled.Star
-                } else {
-                    Icons.Filled.StarBorder
-                },
-            contentDescription =
-                if (favourite) {
-                    "Remove from favourites"
-                } else {
-                    "Add to favourites"
-                },
-            tint =
-                if (favourite) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-        )
-    }
+        modifier = modifier,
+        tint =
+            if (favourite) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+    )
+}
+
+/**
+ * "Favourited" / "Add to favourites" text next to the star in the
+ * top bar (Stitch 07 / 25 / 26 / 38 / 39 / 40 headers).
+ */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+fun FavouriteLabel(
+    favourite: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text =
+            if (favourite) {
+                "Favourited"
+            } else {
+                "Add to favourites"
+            },
+        style = MaterialTheme.typography.labelMedium,
+        color =
+            if (favourite) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        modifier = modifier,
+    )
+}
+
+/** Save check in a filled circular container (Stitch add / edit headers). */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+fun SaveCheckButton(
+    onClick: () -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+) {
+    VexIconButton(
+        imageVector = Icons.Filled.Check,
+        contentDescription = contentDescription,
+        onClick = onClick,
+        modifier = modifier,
+        tint = MaterialTheme.colorScheme.primary,
+    )
 }
 
 /**

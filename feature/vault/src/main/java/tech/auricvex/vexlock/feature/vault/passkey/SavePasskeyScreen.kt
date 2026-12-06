@@ -2,6 +2,7 @@ package tech.auricvex.vexlock.feature.vault.passkey
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
+import tech.auricvex.vexlock.core.ui.components.VexTopBarNavigation
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
 import tech.auricvex.vexlock.core.ui.components.VexSecondaryButton
 import tech.auricvex.vexlock.feature.vault.components.SyncNoteRow
@@ -50,6 +52,8 @@ fun SavePasskeyScreen(
     VexLockScaffold(
         title = "Passkey prompt",
         onNavigateUp = onNavigateUp,
+        navigation = VexTopBarNavigation.CLOSE,
+        actions = { Spacer(modifier = Modifier.size(40.dp)) },
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

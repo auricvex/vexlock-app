@@ -1,10 +1,6 @@
 package tech.auricvex.vexlock.feature.vault.edit
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,8 +13,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.delay
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
+import tech.auricvex.vexlock.core.ui.components.VexTopBarNavigation
+import tech.auricvex.vexlock.feature.vault.components.FavouriteLabel
 import tech.auricvex.vexlock.feature.vault.components.FavouriteStarButton
 import tech.auricvex.vexlock.feature.vault.components.NoteFormContent
+import tech.auricvex.vexlock.feature.vault.components.SaveCheckButton
 import tech.auricvex.vexlock.feature.vault.components.SavedMessage
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
@@ -48,13 +47,13 @@ fun EditNoteScreen(
     VexLockScaffold(
         title = "Edit note",
         onNavigateUp = onNavigateUp,
+        navigation = VexTopBarNavigation.CLOSE,
         actions = {
-            IconButton(onClick = viewModel::onSave) {
-                Icon(
-                    imageVector = Icons.Filled.Check,
-                    contentDescription = "Save changes",
-                )
-            }
+            SaveCheckButton(
+                onClick = viewModel::onSave,
+                contentDescription = "Save changes",
+            )
+            FavouriteLabel(favourite = state.form.favourite)
             FavouriteStarButton(
                 favourite = state.form.favourite,
                 onToggle = viewModel::onToggleFavourite,
