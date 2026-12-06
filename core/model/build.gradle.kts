@@ -1,3 +1,27 @@
+// Transitive build-tooling dependencies, pinned to patched versions.
+// Same pins as the root build.gradle.kts buildscript block - a
+// subproject buildscript classpath does NOT inherit the root
+// script, so each script that applies plugins needs its own copy.
+// AGP, the Kotlin plugin and friends pull old versions of these
+// libraries onto the script classpath, and Dependabot flags them.
+// None of these ships in the AAR. Keep in step with the root block.
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath(libs.buildtool.guava)
+        classpath(libs.buildtool.bcprov)
+        classpath(libs.buildtool.bcpkix)
+        classpath(libs.buildtool.jose4j)
+        classpath(libs.buildtool.jdom2)
+        classpath(libs.buildtool.commons.lang3)
+        classpath(libs.buildtool.httpclient)
+    }
+}
+
 plugins {
     id("auricvex.jvm.library")
     alias(libs.plugins.ktlint)
