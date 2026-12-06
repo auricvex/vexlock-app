@@ -55,6 +55,7 @@ fun EncryptedQrScreen(
             onToggleVisibility = viewModel::onToggleConfirmPassphraseVisibility,
         )
         WarningCard(
+            tone = WarningTone.Warning,
             text =
                 "You will need this passphrase — not your master password — to read " +
                     "the QR back. Losing it means this QR cannot be used.",

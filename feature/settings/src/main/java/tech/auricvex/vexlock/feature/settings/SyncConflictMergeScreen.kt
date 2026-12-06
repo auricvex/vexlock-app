@@ -50,8 +50,13 @@ fun SyncConflictMergeScreen(
         VexPrimaryButton(
             text = "Use selected copy",
             onClick = viewModel::onUseSelectedCopy,
+            modifier = Modifier.fillMaxWidth(),
         )
-        VexSecondaryButton(text = "Cancel", onClick = onNavigateUp)
+        VexSecondaryButton(
+            text = "Cancel",
+            onClick = onNavigateUp,
+            modifier = Modifier.fillMaxWidth(),
+        )
         if (state.merged) {
             Text(
                 text = "Merged copy saved. Sync resumed.",

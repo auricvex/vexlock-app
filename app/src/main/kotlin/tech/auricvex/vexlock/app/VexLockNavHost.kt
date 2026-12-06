@@ -179,7 +179,12 @@ private fun NavGraphBuilder.settingsNavGraph(
     navigate: (String) -> Unit,
     navigateUp: () -> Unit,
 ) {
-    vexScreen(SettingsDestinations.SETTINGS) { SettingsHubScreen(onNavigate = navigate) }
+    vexScreen(SettingsDestinations.SETTINGS) {
+        SettingsHubScreen(
+            onNavigate = navigate,
+            onNavigateToVault = { navigate(VaultDestinations.HOME) },
+        )
+    }
     vexScreen(SettingsDestinations.AUTOFILL) { AutofillSetupScreen(onNavigateUp = navigateUp) }
     vexScreen(SettingsDestinations.SECURITY_CHECKLIST) { SecurityChecklistScreen(onNavigate = navigate, onNavigateUp = navigateUp) }
     vexScreen(SettingsDestinations.CHANGE_PASSWORD) { ChangePasswordScreen(onNavigateUp = navigateUp) }

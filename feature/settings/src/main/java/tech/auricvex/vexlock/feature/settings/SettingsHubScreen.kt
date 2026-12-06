@@ -1,6 +1,11 @@
 package tech.auricvex.vexlock.feature.settings
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.CloudDone
@@ -23,9 +28,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import tech.auricvex.vexlock.core.ui.components.BottomPillDestination
+import tech.auricvex.vexlock.core.ui.components.BottomPillNav
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
-import tech.auricvex.vexlock.core.ui.components.VexSecondaryButton
+import tech.auricvex.vexlock.core.ui.components.VexPillButton
+import tech.auricvex.vexlock.core.ui.theme.LocalVexLockSpacing
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
 // function-naming flags them, so these are suppressed, not renamed.
@@ -34,19 +45,36 @@ import tech.auricvex.vexlock.core.ui.components.VexSecondaryButton
  * Screen 08, Settings & Sync — the settings hub. Every row navigates
  * through [onNavigate] with a spec §6.4 route string, except About,
  * which has no route in the spec and opens an in-place dialog instead.
+ * The floating Vault / Settings pill nav (Stitch 08) sits below it,
+ * like on Vault Home; [onNavigateToVault] is the Vault tab.
  */
 @Suppress("ktlint:standard:function-naming")
 @Composable
 fun SettingsHubScreen(
     onNavigate: (String) -> Unit,
+    onNavigateToVault: () -> Unit,
     viewModel: SettingsHubViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
-    VexLockScaffold(title = "Settings") {
-        SettingsHubSyncSection(state = state, viewModel = viewModel, onNavigate = onNavigate)
-        SettingsHubPreferencesSection(onNavigate = onNavigate)
-        SettingsHubSecuritySection(state = state, viewModel = viewModel, onNavigate = onNavigate)
-        SettingsHubDangerSection(onNavigate = onNavigate)
+    val spacing = LocalVexLockSpacing.current
+    Box(modifier = Modifier.fillMaxSize()) {
+        VexLockScaffold(title = "Settings") {
+            SettingsHubSyncSection(state = state, viewModel = viewModel, onNavigate = onNavigate)
+            SettingsHubPreferencesSection(onNavigate = onNavigate)
+            SettingsHubSecuritySection(state = state, viewModel = viewModel, onNavigate = onNavigate)
+            SettingsHubDangerSection(onNavigate = onNavigate)
+            // Clearance for the floating pill nav below.
+            Spacer(modifier = Modifier.height(72.dp))
+        }
+        BottomPillNav(
+            selected = BottomPillDestination.SETTINGS,
+            onVaultClick = onNavigateToVault,
+            onSettingsClick = {},
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(start = spacing.lg, end = spacing.lg, bottom = spacing.lg),
+        )
     }
     if (state.showAbout) {
         AlertDialog(
@@ -88,7 +116,7 @@ private fun ColumnScope.SettingsHubSyncSection(
         onClick = null,
         icon = Icons.Filled.CloudDone,
     )
-    VexSecondaryButton(text = "Sync now", onClick = viewModel::onSyncNow)
+    VexPillButton(text = "Sync now", onClick = viewModel::onSyncNow)
     SettingsRow(
         title = "Pair another device",
         subtitle = "Link a phone or tablet with QR",

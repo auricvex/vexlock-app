@@ -186,6 +186,7 @@ object NavEdges {
             GeneratorDestinations.GENERATOR to emptySet(),
             SettingsDestinations.SETTINGS to
                 setOf(
+                    VaultDestinations.HOME,
                     SettingsDestinations.PAIRING_QR,
                     SettingsDestinations.EXPORT_IMPORT,
                     SettingsDestinations.APPEARANCE,

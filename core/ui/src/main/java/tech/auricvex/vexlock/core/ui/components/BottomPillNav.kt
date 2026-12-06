@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 // function-naming flags them, so these are suppressed, not renamed.
 
 /**
- * Floating Vault / Settings pill navigation (Stitch 02/03/06): a
+ * Floating Vault / Settings pill navigation (Stitch 02/03/06/08): a
  * full-width (max 358dp) rounded-full bar on surface-container with
  * an outline-variant border and 4dp inner padding. The selected tab
  * is a primary pill — lavender in dark mode, never cyan — with icon

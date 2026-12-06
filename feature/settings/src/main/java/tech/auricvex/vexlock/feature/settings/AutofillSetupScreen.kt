@@ -22,8 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
+import tech.auricvex.vexlock.core.ui.components.VexPillButton
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
-import tech.auricvex.vexlock.core.ui.components.VexSecondaryButton
 import tech.auricvex.vexlock.core.ui.theme.LocalVexLockSemanticColors
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
@@ -64,7 +64,11 @@ fun AutofillSetupScreen(
         InfoCard(
             text = "Your vault stays locked until you tap a login prompt and confirm with your fingerprint.",
         )
-        VexPrimaryButton(text = "Done", onClick = onNavigateUp)
+        VexPrimaryButton(
+            text = "Done",
+            onClick = onNavigateUp,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -120,7 +124,7 @@ private fun AutofillStepRow(
                     color = semanticColors.success,
                 )
             } else if (onActionClick != null) {
-                VexSecondaryButton(text = "Open", onClick = onActionClick)
+                VexPillButton(text = "Open", onClick = onActionClick)
             }
         }
     }

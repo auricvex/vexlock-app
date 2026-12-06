@@ -167,7 +167,7 @@ internal fun InfoCard(text: String) {
 
 /** Which semantic tone a warning banner uses. */
 internal enum class WarningTone {
-    /** Destructive consequence (screen 16: the old code stops working). */
+    /** Destructive consequence: the outcome cannot be undone. */
     Error,
 
     /** Advisory warning (screen 21: other devices need to unlock once). */
@@ -176,8 +176,9 @@ internal enum class WarningTone {
 
 /**
  * Warning banner card. [tone] picks the semantic colours: [WarningTone.Error]
- * is the red error container (screen 16), [WarningTone.Warning] the amber
- * warning container (screen 21). An optional [title] renders as a separate
+ * is the red error container for destructive consequences,
+ * [WarningTone.Warning] the amber warning container (screens 16, 18, 21).
+ * An optional [title] renders as a separate
  * bold heading above the body, as the Stitch designs do — the heading must
  * never be folded into the body copy.
  */

@@ -1,14 +1,16 @@
 package tech.auricvex.vexlock.feature.settings
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
-import tech.auricvex.vexlock.core.ui.components.VexSecondaryButton
 import tech.auricvex.vexlock.core.ui.theme.LocalVexLockSemanticColors
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
@@ -49,11 +51,17 @@ fun SyncConflictScreen(
         VexPrimaryButton(
             text = "Use selected copy",
             onClick = viewModel::onUseSelectedCopy,
+            modifier = Modifier.fillMaxWidth(),
         )
-        VexSecondaryButton(
-            text = "Merge manually",
+        TextButton(
             onClick = { onNavigate(SettingsDestinations.SYNC_CONFLICT_MERGE) },
-        )
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = "Merge manually",
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
         if (state.resolved) {
             Text(
                 text = "Sync resumed.",
