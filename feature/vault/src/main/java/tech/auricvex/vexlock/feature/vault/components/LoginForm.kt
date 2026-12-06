@@ -129,7 +129,6 @@ private fun PasswordFormRow(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PasswordField(
-            label = "Password",
             value = formState.password,
             onValueChange = { events.onFieldChange(LoginField.PASSWORD, it) },
             visible = formState.passwordVisible,

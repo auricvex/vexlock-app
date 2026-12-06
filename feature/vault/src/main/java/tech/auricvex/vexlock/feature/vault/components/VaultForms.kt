@@ -13,11 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Casino
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -28,7 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -73,106 +69,16 @@ fun VaultTextField(
 }
 
 /**
- * One grouped container for a set of [GroupedField]s (Stitch 25 / 39
- * card form): a single surface-container-low card with an
- * outline-variant border and 16dp padding.
- */
-@Suppress("ktlint:standard:function-naming")
-@Composable
-fun GroupedCard(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = VexLockShapes.card,
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = content,
-        )
-    }
-}
-
-/**
- * One field in a grouped container (Stitch 25 / 39): a small
- * uppercase label above a filled input box — not a floating-label
- * outlined box with an in-field placeholder. [placeholder] renders
- * only as faint hint text inside the box.
- */
-@Suppress("ktlint:standard:function-naming")
-@Composable
-fun GroupedField(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    placeholder: String? = null,
-    mono: Boolean = false,
-    singleLine: Boolean = true,
-    minLines: Int = 1,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    trailingIcon: (@Composable () -> Unit)? = null,
-) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(
-            text = label.uppercase(),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = singleLine,
-            minLines = minLines,
-            visualTransformation = visualTransformation,
-            keyboardOptions = keyboardOptions,
-            trailingIcon = trailingIcon,
-            placeholder =
-                if (placeholder != null) {
-                    { Text(placeholder) }
-                } else {
-                    null
-                },
-            textStyle =
-                if (mono) {
-                    VexLockMonoTypography.medium
-                } else {
-                    MaterialTheme.typography.bodyLarge
-                },
-            colors =
-                OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                ),
-        )
-    }
-}
-
-/**
  * Password field: JetBrains Mono text (the design system reserves mono
  * strictly for TOTP codes and passwords) with a visibility toggle.
+ * The label is always "Password" (the login form, Stitch 07 / 38).
  * When [onOpenGenerator] is given, the generator (dice) icon sits
- * inside the field next to the visibility toggle (Stitch 07 / 38).
+ * inside the field next to the visibility toggle.
  * Callers that need a weighted width wrap this in a Box.
  */
 @Suppress("ktlint:standard:function-naming")
 @Composable
 fun PasswordField(
-    label: String,
     value: String,
     onValueChange: (String) -> Unit,
     visible: Boolean,
@@ -182,7 +88,7 @@ fun PasswordField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = { Text("Password") },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
         visualTransformation =
@@ -263,83 +169,6 @@ fun SectionHeader(
             )
         }
     }
-}
-
-/** Favourite star in a filled circular container (Stitch add / edit headers). */
-@Suppress("ktlint:standard:function-naming")
-@Composable
-fun FavouriteStarButton(
-    favourite: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    VexIconButton(
-        imageVector =
-            if (favourite) {
-                Icons.Filled.Star
-            } else {
-                Icons.Filled.StarBorder
-            },
-        contentDescription =
-            if (favourite) {
-                "Remove from favourites"
-            } else {
-                "Add to favourites"
-            },
-        onClick = onToggle,
-        modifier = modifier,
-        tint =
-            if (favourite) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-    )
-}
-
-/**
- * "Favourited" / "Add to favourites" text next to the star in the
- * top bar (Stitch 07 / 25 / 26 / 38 / 39 / 40 headers).
- */
-@Suppress("ktlint:standard:function-naming")
-@Composable
-fun FavouriteLabel(
-    favourite: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        text =
-            if (favourite) {
-                "Favourited"
-            } else {
-                "Add to favourites"
-            },
-        style = MaterialTheme.typography.labelMedium,
-        color =
-            if (favourite) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        modifier = modifier,
-    )
-}
-
-/** Save check in a filled circular container (Stitch add / edit headers). */
-@Suppress("ktlint:standard:function-naming")
-@Composable
-fun SaveCheckButton(
-    onClick: () -> Unit,
-    contentDescription: String,
-    modifier: Modifier = Modifier,
-) {
-    VexIconButton(
-        imageVector = Icons.Filled.Check,
-        contentDescription = contentDescription,
-        onClick = onClick,
-        modifier = modifier,
-        tint = MaterialTheme.colorScheme.primary,
-    )
 }
 
 /**

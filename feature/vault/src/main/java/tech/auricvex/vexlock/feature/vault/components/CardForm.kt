@@ -40,75 +40,116 @@ fun CardFormContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SectionHeader(text = "Card details")
-        GroupedCard {
-            GroupedField(
-                label = "Title",
-                value = formState.title,
-                onValueChange = { events.onFieldChange(CardField.TITLE, it) },
-            )
-            GroupedField(
-                label = "Cardholder name",
-                value = formState.cardholderName,
-                onValueChange = { events.onFieldChange(CardField.CARDHOLDER_NAME, it) },
-            )
-            GroupedField(
-                label = "Card number",
-                value = formState.cardNumber,
-                onValueChange = { events.onFieldChange(CardField.CARD_NUMBER, it) },
-                mono = true,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GroupedField(
-                    label = "Expiry",
-                    value = formState.expiry,
-                    onValueChange = { events.onFieldChange(CardField.EXPIRY, it) },
-                    mono = true,
-                    modifier = Modifier.weight(1f),
-                )
-                GroupedField(
-                    label = "CVV",
-                    value = formState.cvv,
-                    onValueChange = { events.onFieldChange(CardField.CVV, it) },
-                    mono = true,
-                    visualTransformation =
-                        if (formState.cvvVisible) {
-                            VisualTransformation.None
-                        } else {
-                            PasswordVisualTransformation()
-                        },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                    trailingIcon = {
-                        IconButton(onClick = events::onToggleCvvVisibility) {
-                            Icon(
-                                imageVector =
-                                    if (formState.cvvVisible) {
-                                        Icons.Filled.Visibility
-                                    } else {
-                                        Icons.Filled.VisibilityOff
-                                    },
-                                contentDescription =
-                                    if (formState.cvvVisible) {
-                                        "Hide CVV"
-                                    } else {
-                                        "Show CVV"
-                                    },
-                            )
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
+        CardDetailsGroup(formState = formState, events = events)
         SectionHeader(text = "Notes")
-        GroupedCard {
+        CardNotesGroup(formState = formState, events = events)
+    }
+}
+
+/** Title, cardholder, number, and the Expiry / CVV row. */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun CardDetailsGroup(
+    formState: CardFormState,
+    events: CardFormEvents,
+) {
+    GroupedCard {
+        GroupedField(
+            label = "Title",
+            value = formState.title,
+            onValueChange = { events.onFieldChange(CardField.TITLE, it) },
+        )
+        GroupedField(
+            label = "Cardholder name",
+            value = formState.cardholderName,
+            onValueChange = { events.onFieldChange(CardField.CARDHOLDER_NAME, it) },
+        )
+        GroupedField(
+            label = "Card number",
+            value = formState.cardNumber,
+            onValueChange = { events.onFieldChange(CardField.CARD_NUMBER, it) },
+            style = GroupedFieldStyle(mono = true),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GroupedField(
-                label = "Notes",
-                value = formState.notes,
-                onValueChange = { events.onFieldChange(CardField.NOTES, it) },
-                placeholder = "Billing ZIP, travel notice, or card nickname…",
-                singleLine = false,
-                minLines = 3,
+                label = "Expiry",
+                value = formState.expiry,
+                onValueChange = { events.onFieldChange(CardField.EXPIRY, it) },
+                modifier = Modifier.weight(1f),
+                style = GroupedFieldStyle(mono = true),
+            )
+            CvvGroupedField(
+                formState = formState,
+                events = events,
+                modifier = Modifier.weight(1f),
             )
         }
+    }
+}
+
+/** CVV with its visibility toggle. */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun CvvGroupedField(
+    formState: CardFormState,
+    events: CardFormEvents,
+    modifier: Modifier = Modifier,
+) {
+    GroupedField(
+        label = "CVV",
+        value = formState.cvv,
+        onValueChange = { events.onFieldChange(CardField.CVV, it) },
+        modifier = modifier,
+        style =
+            GroupedFieldStyle(
+                mono = true,
+                visualTransformation =
+                    if (formState.cvvVisible) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                trailingIcon = {
+                    IconButton(onClick = events::onToggleCvvVisibility) {
+                        Icon(
+                            imageVector =
+                                if (formState.cvvVisible) {
+                                    Icons.Filled.Visibility
+                                } else {
+                                    Icons.Filled.VisibilityOff
+                                },
+                            contentDescription =
+                                if (formState.cvvVisible) {
+                                    "Hide CVV"
+                                } else {
+                                    "Show CVV"
+                                },
+                        )
+                    }
+                },
+            ),
+    )
+}
+
+/** Notes group with the design placeholder. */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun CardNotesGroup(
+    formState: CardFormState,
+    events: CardFormEvents,
+) {
+    GroupedCard {
+        GroupedField(
+            label = "Notes",
+            value = formState.notes,
+            onValueChange = { events.onFieldChange(CardField.NOTES, it) },
+            style =
+                GroupedFieldStyle(
+                    placeholder = "Billing ZIP, travel notice, or card nickname…",
+                    singleLine = false,
+                    minLines = 3,
+                ),
+        )
     }
 }
