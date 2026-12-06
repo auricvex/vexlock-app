@@ -2,10 +2,6 @@ package tech.auricvex.vexlock.feature.vault.edit
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -16,11 +12,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.delay
-import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
+import tech.auricvex.vexlock.core.ui.components.VexLockCloseScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
 import tech.auricvex.vexlock.feature.vault.VaultDestinations
+import tech.auricvex.vexlock.feature.vault.components.FavouriteLabel
 import tech.auricvex.vexlock.feature.vault.components.FavouriteStarButton
 import tech.auricvex.vexlock.feature.vault.components.LoginFormContent
+import tech.auricvex.vexlock.feature.vault.components.SaveCheckButton
 import tech.auricvex.vexlock.feature.vault.components.SavedMessage
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
@@ -48,9 +46,9 @@ fun EditLoginScreen(
         }
     }
 
-    VexLockScaffold(
+    VexLockCloseScaffold(
         title = "Edit login",
-        onNavigateUp = onNavigateUp,
+        onClose = onNavigateUp,
         actions = {
             EditLoginActions(
                 state = state,
@@ -63,7 +61,7 @@ fun EditLoginScreen(
                 text = "This item could not be found.",
                 style = MaterialTheme.typography.bodyLarge,
             )
-            return@VexLockScaffold
+            return@VexLockCloseScaffold
         }
         LoginFormContent(
             formState = state.form,
@@ -90,26 +88,18 @@ fun EditLoginScreen(
     }
 }
 
-/** Top-bar actions: save check, "Favourited" label, favourite star. */
+/** Top-bar actions: save check, favourites label, favourite star. */
 @Suppress("ktlint:standard:function-naming")
 @Composable
 private fun RowScope.EditLoginActions(
     state: EditLoginUiState,
     viewModel: EditLoginViewModel,
 ) {
-    IconButton(onClick = viewModel::onSave) {
-        Icon(
-            imageVector = Icons.Filled.Check,
-            contentDescription = "Save changes",
-        )
-    }
-    if (state.form.favourite) {
-        Text(
-            text = "Favourited",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
-    }
+    SaveCheckButton(
+        onClick = viewModel::onSave,
+        contentDescription = "Save changes",
+    )
+    FavouriteLabel(favourite = state.form.favourite)
     FavouriteStarButton(
         favourite = state.form.favourite,
         onToggle = viewModel::onToggleFavourite,

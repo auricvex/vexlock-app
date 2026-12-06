@@ -1,10 +1,6 @@
 package tech.auricvex.vexlock.feature.vault.edit
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,10 +11,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.delay
-import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
+import tech.auricvex.vexlock.core.ui.components.VexLockCloseScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
 import tech.auricvex.vexlock.feature.vault.components.CardFormContent
+import tech.auricvex.vexlock.feature.vault.components.FavouriteLabel
 import tech.auricvex.vexlock.feature.vault.components.FavouriteStarButton
+import tech.auricvex.vexlock.feature.vault.components.SaveCheckButton
 import tech.auricvex.vexlock.feature.vault.components.SavedMessage
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
@@ -45,16 +43,15 @@ fun EditCardScreen(
         }
     }
 
-    VexLockScaffold(
+    VexLockCloseScaffold(
         title = "Edit card",
-        onNavigateUp = onNavigateUp,
+        onClose = onNavigateUp,
         actions = {
-            IconButton(onClick = viewModel::onSave) {
-                Icon(
-                    imageVector = Icons.Filled.Check,
-                    contentDescription = "Save changes",
-                )
-            }
+            SaveCheckButton(
+                onClick = viewModel::onSave,
+                contentDescription = "Save changes",
+            )
+            FavouriteLabel(favourite = state.form.favourite)
             FavouriteStarButton(
                 favourite = state.form.favourite,
                 onToggle = viewModel::onToggleFavourite,
@@ -66,7 +63,7 @@ fun EditCardScreen(
                 text = "This item could not be found.",
                 style = MaterialTheme.typography.bodyLarge,
             )
-            return@VexLockScaffold
+            return@VexLockCloseScaffold
         }
         CardFormContent(
             formState = state.form,

@@ -21,6 +21,7 @@ class EditCardViewModelTest {
         assertEquals("4111 1111 1111 4821", form.cardNumber)
         assertEquals("09/29", form.expiry)
         assertEquals("123", form.cvv)
+        assertEquals("Primary travel card · billing ZIP 94107", form.notes)
         assertFalse(form.favourite)
     }
 

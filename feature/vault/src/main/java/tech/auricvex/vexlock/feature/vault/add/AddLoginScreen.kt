@@ -1,10 +1,6 @@
 package tech.auricvex.vexlock.feature.vault.add
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -12,11 +8,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.delay
-import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
+import tech.auricvex.vexlock.core.ui.components.VexLockCloseScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
 import tech.auricvex.vexlock.feature.vault.VaultDestinations
+import tech.auricvex.vexlock.feature.vault.components.FavouriteLabel
 import tech.auricvex.vexlock.feature.vault.components.FavouriteStarButton
 import tech.auricvex.vexlock.feature.vault.components.LoginFormContent
+import tech.auricvex.vexlock.feature.vault.components.SaveCheckButton
 import tech.auricvex.vexlock.feature.vault.components.SavedMessage
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
@@ -39,16 +37,15 @@ fun AddLoginScreen(
         }
     }
 
-    VexLockScaffold(
+    VexLockCloseScaffold(
         title = "New login",
-        onNavigateUp = onNavigateUp,
+        onClose = onNavigateUp,
         actions = {
-            IconButton(onClick = viewModel::onSave) {
-                Icon(
-                    imageVector = Icons.Filled.Check,
-                    contentDescription = "Save login",
-                )
-            }
+            SaveCheckButton(
+                onClick = viewModel::onSave,
+                contentDescription = "Save login",
+            )
+            FavouriteLabel(favourite = state.form.favourite)
             FavouriteStarButton(
                 favourite = state.form.favourite,
                 onToggle = viewModel::onToggleFavourite,

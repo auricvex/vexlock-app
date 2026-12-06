@@ -21,6 +21,7 @@ class EditLoginViewModelTest {
         assertEquals("auricvex", form.username)
         assertEquals("fake-password-github", form.password)
         assertEquals("https://github.com", form.website)
+        assertEquals("Work & open-source repos · passkey + 2FA enabled", form.notes)
         assertTrue(form.favourite)
     }
 

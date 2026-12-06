@@ -10,10 +10,13 @@ class AddNoteViewModelTest {
     private val viewModel = AddNoteViewModel()
 
     @Test
-    fun initialState_hasAnEmptyForm() {
+    fun initialState_isPrefilledWithTheStitchExample() {
         val form = viewModel.uiState.value.form
-        assertEquals("", form.title)
-        assertEquals("", form.body)
+        assertEquals("Home Wi-Fi & Router", form.title)
+        assertEquals(
+            "Network: VexHome-5G\nPassphrase: river-stone-cloud-92\nRouter admin: 192.168.1.1",
+            form.body,
+        )
         assertFalse(form.favourite)
         assertFalse(viewModel.uiState.value.saved)
     }
@@ -28,12 +31,15 @@ class AddNoteViewModelTest {
     }
 
     @Test
-    fun save_requiresATitle() {
-        viewModel.onSave()
-        assertFalse(viewModel.uiState.value.saved)
-
-        viewModel.onFieldChange(NoteField.TITLE, "Home Wi-Fi & Router")
+    fun save_succeedsWithThePrefilledTitle() {
         viewModel.onSave()
         assertTrue(viewModel.uiState.value.saved)
+    }
+
+    @Test
+    fun save_requiresATitle() {
+        viewModel.onFieldChange(NoteField.TITLE, "")
+        viewModel.onSave()
+        assertFalse(viewModel.uiState.value.saved)
     }
 }

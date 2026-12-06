@@ -12,9 +12,22 @@ import tech.auricvex.vexlock.feature.vault.form.CardFormState
 import tech.auricvex.vexlock.feature.vault.form.copyField
 import javax.inject.Inject
 
-/** Add Card state (screen 25). Fake data only; nothing is stored yet. */
+/**
+ * Add Card state (screen 25). The form starts prefilled with the
+ * Stitch 25 example card (Sapphire Visa) — the design's filled
+ * example content, not vault data: the vault's Sapphire Visa ends in
+ * 4821 per Stitch 02, while the design example ends in 8824.
+ * Nothing is stored yet.
+ */
 data class AddCardUiState(
-    val form: CardFormState = CardFormState(),
+    val form: CardFormState =
+        CardFormState(
+            title = "Sapphire Visa",
+            cardholderName = "Samira Patel",
+            cardNumber = "4532  8910  4421  8824",
+            expiry = "09 / 29",
+            cvv = "842",
+        ),
     val saved: Boolean = false,
 )
 

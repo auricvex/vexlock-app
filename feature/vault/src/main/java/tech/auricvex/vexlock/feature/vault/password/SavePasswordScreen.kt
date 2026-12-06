@@ -2,6 +2,7 @@ package tech.auricvex.vexlock.feature.vault.password
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,7 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
+import tech.auricvex.vexlock.core.ui.components.VexLockCloseScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
 import tech.auricvex.vexlock.core.ui.components.VexSecondaryButton
 import tech.auricvex.vexlock.core.ui.theme.VexLockMonoTypography
@@ -48,9 +49,10 @@ fun SavePasswordScreen(
         }
     }
 
-    VexLockScaffold(
+    VexLockCloseScaffold(
         title = "Autofill prompt",
-        onNavigateUp = onNavigateUp,
+        onClose = onNavigateUp,
+        actions = { Spacer(modifier = Modifier.size(40.dp)) },
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

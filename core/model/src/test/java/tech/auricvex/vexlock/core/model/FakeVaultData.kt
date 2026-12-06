@@ -13,6 +13,7 @@ package tech.auricvex.vexlock.core.model
  * `:feature:vault`'s VaultFakeData, which mirrors this file):
  * favourites are GitHub + Proton Mail, the TOTP secret lives on
  * Proton Mail only, and the card ends in 4821 expiring 09/29.
+ * Notes follow the edit screens (Stitch 38/39/40).
  */
 object FakeVaultData {
     /** Spec §4.8 demo list. DEMO ONLY — never a real recovery key. */
@@ -58,6 +59,7 @@ object FakeVaultData {
                 favourite = true,
                 passkey = PasskeyInfo(rpId = "github.com", credentialId = "fake-credential-github"),
                 twoFactorEnabled = true,
+                notes = "Work & open-source repos · passkey + 2FA enabled",
             ),
             LoginItem(
                 itemId = "00000000-0000-0000-0000-000000000002",
@@ -108,6 +110,7 @@ object FakeVaultData {
                 cardNumber = "4111 1111 1111 4821",
                 expiry = "09/29",
                 cvv = "123",
+                notes = "Primary travel card · billing ZIP 94107",
             ),
         )
 
@@ -117,7 +120,7 @@ object FakeVaultData {
                 itemId = "00000000-0000-0000-0000-000000000007",
                 updatedAtMs = 1_730_000_600_000L,
                 title = "Home Wi-Fi & Router",
-                body = "Network: HomeWiFi-5G\nRouter admin: http://192.168.1.1",
+                body = "Network: VexHome-5G\nPassphrase: river-stone-cloud-92\nRouter admin: 192.168.1.1",
             ),
         )
 

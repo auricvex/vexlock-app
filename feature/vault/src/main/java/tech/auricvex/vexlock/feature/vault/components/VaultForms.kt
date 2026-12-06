@@ -12,10 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -72,21 +71,24 @@ fun VaultTextField(
 /**
  * Password field: JetBrains Mono text (the design system reserves mono
  * strictly for TOTP codes and passwords) with a visibility toggle.
+ * The label is always "Password" (the login form, Stitch 07 / 38).
+ * When [onOpenGenerator] is given, the generator (dice) icon sits
+ * inside the field next to the visibility toggle.
  * Callers that need a weighted width wrap this in a Box.
  */
 @Suppress("ktlint:standard:function-naming")
 @Composable
 fun PasswordField(
-    label: String,
     value: String,
     onValueChange: (String) -> Unit,
     visible: Boolean,
     onToggleVisibility: () -> Unit,
+    onOpenGenerator: (() -> Unit)? = null,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = { Text("Password") },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
         visualTransformation =
@@ -97,21 +99,31 @@ fun PasswordField(
             },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         trailingIcon = {
-            IconButton(onClick = onToggleVisibility) {
-                Icon(
-                    imageVector =
-                        if (visible) {
-                            Icons.Filled.Visibility
-                        } else {
-                            Icons.Filled.VisibilityOff
-                        },
-                    contentDescription =
-                        if (visible) {
-                            "Hide password"
-                        } else {
-                            "Show password"
-                        },
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (onOpenGenerator != null) {
+                    IconButton(onClick = onOpenGenerator) {
+                        Icon(
+                            imageVector = Icons.Filled.Casino,
+                            contentDescription = "Open password generator",
+                        )
+                    }
+                }
+                IconButton(onClick = onToggleVisibility) {
+                    Icon(
+                        imageVector =
+                            if (visible) {
+                                Icons.Filled.Visibility
+                            } else {
+                                Icons.Filled.VisibilityOff
+                            },
+                        contentDescription =
+                            if (visible) {
+                                "Hide password"
+                            } else {
+                                "Show password"
+                            },
+                    )
+                }
             }
         },
         textStyle = VexLockMonoTypography.medium,
@@ -156,41 +168,6 @@ fun SectionHeader(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-    }
-}
-
-/** Favourite star, 48dp touch target, filled when the item is a favourite. */
-@Suppress("ktlint:standard:function-naming")
-@Composable
-fun FavouriteStarButton(
-    favourite: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    IconButton(
-        onClick = onToggle,
-        modifier = modifier.size(48.dp),
-    ) {
-        Icon(
-            imageVector =
-                if (favourite) {
-                    Icons.Filled.Star
-                } else {
-                    Icons.Filled.StarBorder
-                },
-            contentDescription =
-                if (favourite) {
-                    "Remove from favourites"
-                } else {
-                    "Add to favourites"
-                },
-            tint =
-                if (favourite) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-        )
     }
 }
 

@@ -66,16 +66,50 @@ class GeneratorViewModelTest {
     }
 
     @Test
-    fun onModeChange_passphrase_fourWordsFromList() {
+    fun onModeChange_passphrase_showsDesignPreview() {
         val viewModel = GeneratorViewModel()
 
         viewModel.onModeChange(GeneratorMode.PASSPHRASE)
         val state = viewModel.uiState.value
 
         assertEquals(GeneratorMode.PASSPHRASE, state.mode)
+        assertEquals(DESIGN_PASSPHRASE_PREVIEW, state.generated)
+    }
+
+    @Test
+    fun onUsePassphrasePreview_switchesToPassphraseWithPreview() {
+        val viewModel = GeneratorViewModel()
+
+        viewModel.onUsePassphrasePreview()
+        val state = viewModel.uiState.value
+
+        assertEquals(GeneratorMode.PASSPHRASE, state.mode)
+        assertEquals(DESIGN_PASSPHRASE_PREVIEW, state.generated)
+    }
+
+    @Test
+    fun onRegenerate_passphrase_drawsRandomInsteadOfPreview() {
+        val viewModel = GeneratorViewModel()
+
+        viewModel.onModeChange(GeneratorMode.PASSPHRASE)
+        assertEquals(DESIGN_PASSPHRASE_PREVIEW, viewModel.uiState.value.generated)
+
+        viewModel.onRegenerate()
+        val state = viewModel.uiState.value
         val words = state.generated.split("-")
         assertEquals(GeneratorSettings.DEFAULT_PASSPHRASE_WORDS, words.size)
         assertTrue(words.all { it in FAKE_PASSPHRASE_WORDS })
+    }
+
+    @Test
+    fun onUsePassword_marksUsedAndCopied() {
+        val viewModel = GeneratorViewModel()
+
+        assertFalse(viewModel.uiState.value.used)
+        viewModel.onUsePassword()
+
+        assertTrue(viewModel.uiState.value.used)
+        assertTrue(viewModel.uiState.value.copied)
     }
 
     @Test

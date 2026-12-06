@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,6 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import tech.auricvex.vexlock.core.ui.theme.LocalVexLockSpacing
 
+// @Composable functions use PascalCase by Compose convention; ktlint 1.5
+// function-naming flags them, so these are suppressed, not renamed.
+
 /**
  * Shared screen scaffold for feature screens: a top app bar with an
  * optional back action, a 16dp horizontal page gutter, 12dp vertical
@@ -28,9 +32,6 @@ import tech.auricvex.vexlock.core.ui.theme.LocalVexLockSpacing
  * Screens that need a snackbar host or FAB wrap this in their own
  * Scaffold instead of growing this helper.
  */
-@OptIn(ExperimentalMaterial3Api::class)
-// @Composable functions use PascalCase by Compose convention; ktlint 1.5
-// function-naming flags them, so this one is suppressed, not renamed.
 @Suppress("ktlint:standard:function-naming")
 @Composable
 fun VexLockScaffold(
@@ -40,22 +41,74 @@ fun VexLockScaffold(
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    VexLockScaffoldLayout(
+        title = title,
+        modifier = modifier,
+        navigationIcon = {
+            if (onNavigateUp != null) {
+                IconButton(onClick = onNavigateUp) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                    )
+                }
+            }
+        },
+        actions = actions,
+        content = content,
+    )
+}
+
+/**
+ * The close variant of [VexLockScaffold]: a close (×) in a filled
+ * circular container, tinted primary, instead of the back arrow —
+ * the Stitch add / edit / prompt screens (07, 25, 26, 27, 36, 38,
+ * 39, 40) close instead of going back. A separate function (rather
+ * than a flag on [VexLockScaffold]) keeps both parameter lists short.
+ */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+fun VexLockCloseScaffold(
+    title: String,
+    modifier: Modifier = Modifier,
+    onClose: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    VexLockScaffoldLayout(
+        title = title,
+        modifier = modifier,
+        navigationIcon = {
+            VexIconButton(
+                imageVector = Icons.Filled.Close,
+                contentDescription = "Close",
+                onClick = onClose,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        },
+        actions = actions,
+        content = content,
+    )
+}
+
+/** Shared layout for [VexLockScaffold] and [VexLockCloseScaffold]. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun VexLockScaffoldLayout(
+    title: String,
+    modifier: Modifier = Modifier,
+    navigationIcon: @Composable () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val spacing = LocalVexLockSpacing.current
     Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
                 title = { Text(title, style = MaterialTheme.typography.titleLarge) },
-                navigationIcon = {
-                    if (onNavigateUp != null) {
-                        IconButton(onClick = onNavigateUp) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
-                            )
-                        }
-                    }
-                },
+                navigationIcon = navigationIcon,
                 actions = actions,
             )
         },

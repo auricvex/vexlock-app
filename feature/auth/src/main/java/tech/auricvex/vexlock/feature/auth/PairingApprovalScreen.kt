@@ -96,11 +96,16 @@ class PairingApprovalViewModel
 @Composable
 fun PairingApprovalScreen(
     onNavigate: (String) -> Unit,
+    onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PairingApprovalViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    VexLockScaffold(title = "Approve device", modifier = modifier) {
+    VexLockScaffold(
+        title = "Approve device",
+        modifier = modifier,
+        onNavigateUp = onNavigateUp,
+    ) {
         Text(
             text = "Confirm this new phone",
             style = MaterialTheme.typography.headlineMedium,

@@ -27,6 +27,13 @@ import tech.auricvex.vexlock.core.model.VaultItem
  * GitHub has 2FA enabled but this vault does not hold its TOTP
  * secret, so the detail screen's TOTP card appears for the Proton
  * item, not the GitHub item.
+ *
+ * Notes follow the edit screens (Stitch 38/39/40): the GitHub login
+ * notes, the card notes, and the secure note's three-line body
+ * (including the "Passphrase: river-stone-cloud-92" line). Known
+ * Stitch inconsistency, kept as-is: screens 25/33/39 show the card
+ * ending in 8824 under "Samira Patel", while screen 02 shows 4821
+ * under "Ade M Ramdani" — the vault keeps the screen 02 values.
  */
 object VaultFakeData {
     val fakeLogins: List<LoginItem> =
@@ -41,6 +48,7 @@ object VaultFakeData {
                 favourite = true,
                 passkey = PasskeyInfo(rpId = "github.com", credentialId = "fake-credential-github"),
                 twoFactorEnabled = true,
+                notes = "Work & open-source repos · passkey + 2FA enabled",
             ),
             LoginItem(
                 itemId = "00000000-0000-0000-0000-000000000002",
@@ -91,6 +99,7 @@ object VaultFakeData {
                 cardNumber = "4111 1111 1111 4821",
                 expiry = "09/29",
                 cvv = "123",
+                notes = "Primary travel card · billing ZIP 94107",
             ),
         )
 
@@ -100,7 +109,7 @@ object VaultFakeData {
                 itemId = "00000000-0000-0000-0000-000000000007",
                 updatedAtMs = 1_730_000_600_000L,
                 title = "Home Wi-Fi & Router",
-                body = "Network: HomeWiFi-5G\nRouter admin: http://192.168.1.1",
+                body = "Network: VexHome-5G\nPassphrase: river-stone-cloud-92\nRouter admin: 192.168.1.1",
             ),
         )
 
