@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "998973620036",
+    "project_id": "vexlock-dbdfb",
+    "storage_bucket": "vexlock-dbdfb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:998973620036:android:ac129804c174a9e679e111",
+        "android_client_info": {
+          "package_name": "tech.auricvex.vexlock"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAJleXaOq3_RJt1iDzo-u5vdz7iS16kdwk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
