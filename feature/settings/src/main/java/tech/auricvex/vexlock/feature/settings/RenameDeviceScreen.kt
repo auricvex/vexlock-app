@@ -128,25 +128,37 @@ private fun RenameDeviceCard(
                     )
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = "DEVICE NAME",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                OutlinedTextField(
-                    value = deviceName,
-                    onValueChange = onDeviceNameChange,
-                    singleLine = true,
-                    colors =
-                        OutlinedTextFieldDefaults.colors(
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                        ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            RenameDeviceNameField(
+                deviceName = deviceName,
+                onDeviceNameChange = onDeviceNameChange,
+            )
         }
+    }
+}
+/** Uppercase label + name field (screen 37). */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun RenameDeviceNameField(
+    deviceName: String,
+    onDeviceNameChange: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = "DEVICE NAME",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedTextField(
+            value = deviceName,
+            onValueChange = onDeviceNameChange,
+            singleLine = true,
+            colors =
+                OutlinedTextFieldDefaults.colors(
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                ),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
