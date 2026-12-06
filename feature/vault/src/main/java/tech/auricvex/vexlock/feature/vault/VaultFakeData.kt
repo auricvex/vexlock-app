@@ -19,6 +19,14 @@ import tech.auricvex.vexlock.core.model.VaultItem
  * Nothing in this file is a real secret: every password is a
  * `fake-password-*` placeholder and the TOTP codes are Stitch demo
  * values. No fake value here is ever sent anywhere.
+ *
+ * The values follow Stitch 02 (Vault Home) literally: favourites
+ * are GitHub + Proton Mail; GitHub, Proton Mail and Cloudflare show
+ * the "2FA" badge; PayPal has a passkey; the card ends in 4821 and
+ * expires 09/29. The TOTP secret lives on Proton Mail only --
+ * GitHub has 2FA enabled but this vault does not hold its TOTP
+ * secret, so the detail screen's TOTP card appears for the Proton
+ * item, not the GitHub item.
  */
 object VaultFakeData {
     val fakeLogins: List<LoginItem> =
@@ -32,29 +40,33 @@ object VaultFakeData {
                 url = "https://github.com",
                 favourite = true,
                 passkey = PasskeyInfo(rpId = "github.com", credentialId = "fake-credential-github"),
+                twoFactorEnabled = true,
             ),
             LoginItem(
                 itemId = "00000000-0000-0000-0000-000000000002",
                 updatedAtMs = 1_730_000_100_000L,
                 title = "Proton Mail",
-                username = "ade@proton.me",
+                username = "sam@auricvex.dev",
                 password = "fake-password-proton",
                 url = "https://mail.proton.me",
+                favourite = true,
                 totpSecret = "FAKE-TOTP-SECRET-PROTON",
+                twoFactorEnabled = true,
             ),
             LoginItem(
                 itemId = "00000000-0000-0000-0000-000000000003",
                 updatedAtMs = 1_730_000_200_000L,
                 title = "PayPal",
-                username = "ade@example.com",
+                username = "payments@auricvex.dev",
                 password = "fake-password-paypal",
                 url = "https://www.paypal.com",
+                passkey = PasskeyInfo(rpId = "paypal.com", credentialId = "fake-credential-paypal"),
             ),
             LoginItem(
                 itemId = "00000000-0000-0000-0000-000000000004",
                 updatedAtMs = 1_730_000_300_000L,
                 title = "Linear",
-                username = "auricvex",
+                username = "sam@auricvex.dev",
                 password = "fake-password-linear",
                 url = "https://linear.app",
             ),
@@ -62,10 +74,10 @@ object VaultFakeData {
                 itemId = "00000000-0000-0000-0000-000000000005",
                 updatedAtMs = 1_730_000_400_000L,
                 title = "Cloudflare",
-                username = "auricvex@gmail.com",
+                username = "ops@auricvex.dev",
                 password = "fake-password-cloudflare",
                 url = "https://dash.cloudflare.com",
-                favourite = true,
+                twoFactorEnabled = true,
             ),
         )
 
@@ -76,10 +88,9 @@ object VaultFakeData {
                 updatedAtMs = 1_730_000_500_000L,
                 title = "Sapphire Visa",
                 cardholderName = "Ade M Ramdani",
-                cardNumber = "4111 1111 1111 1111",
-                expiry = "12/29",
+                cardNumber = "4111 1111 1111 4821",
+                expiry = "09/29",
                 cvv = "123",
-                favourite = true,
             ),
         )
 
