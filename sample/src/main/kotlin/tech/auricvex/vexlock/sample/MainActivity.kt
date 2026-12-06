@@ -37,6 +37,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// @Composable functions use PascalCase by Compose convention; ktlint 1.5
+// function-naming flags them, so this one is suppressed, not renamed.
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun GreetingScreen() {
     var name by remember { mutableStateOf("Ade") }
@@ -62,22 +65,24 @@ fun GreetingScreen() {
             modifier = Modifier.fillMaxWidth(),
         )
         Button(onClick = {
-            message = try {
-                greet(name).message
-            } catch (error: GreetError) {
-                "Error: ${error.message}"
-            }
+            message =
+                try {
+                    greet(name).message
+                } catch (error: GreetError) {
+                    "Error: ${error.message}"
+                }
         }) {
             Text("Greet (casual)")
         }
         Button(onClick = {
-            message = try {
-                val greeting = greeter.greet(name)
-                served = greeter.greetingsServed
-                greeting.message
-            } catch (error: GreetError) {
-                "Error: ${error.message}"
-            }
+            message =
+                try {
+                    val greeting = greeter.greet(name)
+                    served = greeter.greetingsServed
+                    greeting.message
+                } catch (error: GreetError) {
+                    "Error: ${error.message}"
+                }
         }) {
             Text("Greet (formal, via Greeter)")
         }

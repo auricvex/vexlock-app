@@ -1,11 +1,3 @@
-package tech.auricvex.vexlock
-
-import tech.auricvex.vexlock.internal.Formality as UniffiFormality
-import tech.auricvex.vexlock.internal.GreetException as UniffiGreetException
-import tech.auricvex.vexlock.internal.Greeter as UniffiGreeter
-import tech.auricvex.vexlock.internal.Greeting as UniffiGreeting
-import tech.auricvex.vexlock.internal.greet as uniffiGreet
-
 /**
  * Public API of the template library.
  *
@@ -21,9 +13,19 @@ import tech.auricvex.vexlock.internal.greet as uniffiGreet
  * `GreetError`. That keeps the generated FFI layer replaceable (for
  * example by the experimental JNI bindgen) without changing callers.
  */
+package tech.auricvex.vexlock
+
+import tech.auricvex.vexlock.internal.Formality as UniffiFormality
+import tech.auricvex.vexlock.internal.GreetException as UniffiGreetException
+import tech.auricvex.vexlock.internal.Greeter as UniffiGreeter
+import tech.auricvex.vexlock.internal.Greeting as UniffiGreeting
+import tech.auricvex.vexlock.internal.greet as uniffiGreet
 
 /** A greeting addressed to a single person. */
-data class Greeting(val name: String, val message: String)
+data class Greeting(
+    val name: String,
+    val message: String,
+)
 
 /** How formal a greeting should be. */
 enum class Formality {
@@ -32,12 +34,16 @@ enum class Formality {
 }
 
 /** Errors that can occur when building a greeting. */
-sealed class GreetError(message: String) : Exception(message) {
+sealed class GreetError(
+    message: String,
+) : Exception(message) {
     /** The supplied name was empty, or contained only whitespace. */
     class EmptyName : GreetError("name must not be empty")
 
     /** The supplied name was longer than 100 characters. */
-    class NameTooLong(val count: Long) : GreetError("name is too long: $count characters")
+    class NameTooLong(
+        val count: Long,
+    ) : GreetError("name is too long: $count characters")
 }
 
 /**
@@ -59,13 +65,16 @@ fun greet(name: String): Greeting =
     }
 
 /** A stateful greeter that remembers how many greetings it has served. */
-class Greeter(formality: Formality) : AutoCloseable {
-    private val inner = UniffiGreeter(
-        when (formality) {
-            Formality.Formal -> UniffiFormality.FORMAL
-            Formality.Casual -> UniffiFormality.CASUAL
-        },
-    )
+class Greeter(
+    formality: Formality,
+) : AutoCloseable {
+    private val inner =
+        UniffiGreeter(
+            when (formality) {
+                Formality.Formal -> UniffiFormality.FORMAL
+                Formality.Casual -> UniffiFormality.CASUAL
+            },
+        )
 
     /**
      * Build a greeting for [name] with this greeter's formality, and

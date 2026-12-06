@@ -13,19 +13,23 @@ import androidx.compose.ui.platform.LocalContext
 private val LightColors = lightColorScheme()
 private val DarkColors = darkColorScheme()
 
+// @Composable functions use PascalCase by Compose convention; ktlint 1.5
+// function-naming flags them, so this one is suppressed, not renamed.
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun TemplateTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    val colorScheme =
+        when {
+            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+                val context = LocalContext.current
+                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            }
+            darkTheme -> DarkColors
+            else -> LightColors
         }
-        darkTheme -> DarkColors
-        else -> LightColors
-    }
     MaterialTheme(colorScheme = colorScheme, content = content)
 }
