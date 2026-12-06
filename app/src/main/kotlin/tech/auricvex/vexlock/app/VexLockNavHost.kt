@@ -97,7 +97,7 @@ private fun NavGraphBuilder.vexLockNavGraph(navController: NavHostController) {
         navController.navigate(NavEdges.validated(route))
     }
     val navigateUp: () -> Unit = { navController.navigateUp() }
-    authNavGraph(navigate)
+    authNavGraph(navigate, navigateUp)
     vaultNavGraph(navigate, navigateUp)
     generatorNavGraph(navigateUp)
     settingsNavGraph(navigate, navigateUp)
@@ -112,7 +112,10 @@ private fun NavGraphBuilder.vexScreen(
 }
 
 /** Auth screens: 01, 04, 05, 10, 11, 12, 13, 20, 24, 34, 41, 42. */
-private fun NavGraphBuilder.authNavGraph(navigate: (String) -> Unit) {
+private fun NavGraphBuilder.authNavGraph(
+    navigate: (String) -> Unit,
+    navigateUp: () -> Unit,
+) {
     vexScreen(AuthDestinations.FIRST_LAUNCH) { FirstLaunchScreen(onNavigate = navigate) }
     vexScreen(AuthDestinations.UNLOCK) { UnlockScreen(onNavigate = navigate) }
     vexScreen(AuthDestinations.SETUP_MASTER_PASSWORD) { CreateMasterPasswordScreen(onNavigate = navigate) }
@@ -123,7 +126,9 @@ private fun NavGraphBuilder.authNavGraph(navigate: (String) -> Unit) {
     vexScreen(AuthDestinations.RESTORE_SET_PASSWORD) { SetNewPasswordScreen(onNavigate = navigate) }
     vexScreen(AuthDestinations.RESTORE_SIGN_OUT_OLD_DEVICE) { SignOutOldDeviceScreen(onNavigate = navigate) }
     vexScreen(AuthDestinations.REVOKED) { RevokedDeviceScreen(onNavigate = navigate) }
-    vexScreen(AuthDestinations.PAIRING_APPROVE) { PairingApprovalScreen(onNavigate = navigate) }
+    vexScreen(AuthDestinations.PAIRING_APPROVE) {
+        PairingApprovalScreen(onNavigate = navigate, onNavigateUp = navigateUp)
+    }
     vexScreen(AuthDestinations.BIOMETRIC_CHANGED) { BiometricChangedScreen(onNavigate = navigate) }
 }
 
