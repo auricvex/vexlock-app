@@ -342,8 +342,8 @@ fun DetailRow(
 @Suppress("ktlint:standard:function-naming")
 @Composable
 fun DetailGroup(
-    content: @Composable ColumnScope.() -> Unit,
     modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),

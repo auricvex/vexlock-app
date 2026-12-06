@@ -170,6 +170,10 @@ object NavEdges {
                     VaultDestinations.EDIT_LOGIN,
                     VaultDestinations.EDIT_CARD,
                     VaultDestinations.EDIT_NOTE,
+                    // Rebuild R1: the pill nav links detail to Vault
+                    // and Settings; the old gear-only top bar did not.
+                    VaultDestinations.HOME,
+                    SettingsDestinations.SETTINGS,
                 ),
             VaultDestinations.ADD_LOGIN to setOf(GeneratorDestinations.GENERATOR),
             VaultDestinations.ADD_CARD to emptySet(),
