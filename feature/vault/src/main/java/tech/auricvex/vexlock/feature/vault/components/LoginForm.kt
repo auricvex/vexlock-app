@@ -1,24 +1,20 @@
 package tech.auricvex.vexlock.feature.vault.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import tech.auricvex.vexlock.core.ui.components.PasswordStrengthIndicator
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
+import tech.auricvex.vexlock.core.ui.components.passwordStrength
 import tech.auricvex.vexlock.feature.vault.form.LoginField
 import tech.auricvex.vexlock.feature.vault.form.LoginFormEvents
 import tech.auricvex.vexlock.feature.vault.form.LoginFormState
@@ -123,7 +119,7 @@ private fun TotpFormSection(
     }
 }
 
-/** Password field with the generator icon and the "Strong" label. */
+/** Password field with the in-field generator icon and the strength bar. */
 @Suppress("ktlint:standard:function-naming")
 @Composable
 private fun PasswordFormRow(
@@ -132,35 +128,16 @@ private fun PasswordFormRow(
     onOpenGenerator: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(modifier = Modifier.weight(1f)) {
-                PasswordField(
-                    label = "Password",
-                    value = formState.password,
-                    onValueChange = { events.onFieldChange(LoginField.PASSWORD, it) },
-                    visible = formState.passwordVisible,
-                    onToggleVisibility = events::onTogglePasswordVisibility,
-                )
-            }
-            IconButton(
-                onClick = onOpenGenerator,
-                modifier = Modifier.size(48.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Casino,
-                    contentDescription = "Open password generator",
-                )
-            }
-        }
+        PasswordField(
+            label = "Password",
+            value = formState.password,
+            onValueChange = { events.onFieldChange(LoginField.PASSWORD, it) },
+            visible = formState.passwordVisible,
+            onToggleVisibility = events::onTogglePasswordVisibility,
+            onOpenGenerator = onOpenGenerator,
+        )
         if (formState.password.isNotBlank()) {
-            Text(
-                text = "Strong",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
-            )
+            PasswordStrengthIndicator(strength = passwordStrength(formState.password))
         }
     }
 }

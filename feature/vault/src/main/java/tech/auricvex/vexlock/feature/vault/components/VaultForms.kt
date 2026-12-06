@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
@@ -73,6 +74,8 @@ fun VaultTextField(
 /**
  * Password field: JetBrains Mono text (the design system reserves mono
  * strictly for TOTP codes and passwords) with a visibility toggle.
+ * When [onOpenGenerator] is given, the generator (dice) icon sits
+ * inside the field next to the visibility toggle (Stitch 07 / 38).
  * Callers that need a weighted width wrap this in a Box.
  */
 @Suppress("ktlint:standard:function-naming")
@@ -83,6 +86,7 @@ fun PasswordField(
     onValueChange: (String) -> Unit,
     visible: Boolean,
     onToggleVisibility: () -> Unit,
+    onOpenGenerator: (() -> Unit)? = null,
 ) {
     OutlinedTextField(
         value = value,
@@ -98,21 +102,31 @@ fun PasswordField(
             },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         trailingIcon = {
-            IconButton(onClick = onToggleVisibility) {
-                Icon(
-                    imageVector =
-                        if (visible) {
-                            Icons.Filled.Visibility
-                        } else {
-                            Icons.Filled.VisibilityOff
-                        },
-                    contentDescription =
-                        if (visible) {
-                            "Hide password"
-                        } else {
-                            "Show password"
-                        },
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (onOpenGenerator != null) {
+                    IconButton(onClick = onOpenGenerator) {
+                        Icon(
+                            imageVector = Icons.Filled.Casino,
+                            contentDescription = "Open password generator",
+                        )
+                    }
+                }
+                IconButton(onClick = onToggleVisibility) {
+                    Icon(
+                        imageVector =
+                            if (visible) {
+                                Icons.Filled.Visibility
+                            } else {
+                                Icons.Filled.VisibilityOff
+                            },
+                        contentDescription =
+                            if (visible) {
+                                "Hide password"
+                            } else {
+                                "Show password"
+                            },
+                    )
+                }
             }
         },
         textStyle = VexLockMonoTypography.medium,
