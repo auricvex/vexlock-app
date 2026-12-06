@@ -17,6 +17,7 @@ class VaultItemTest {
         assertEquals("", item.username)
         assertNull(item.totpSecret)
         assertNull(item.passkey)
+        assertFalse(item.twoFactorEnabled)
     }
 
     @Test

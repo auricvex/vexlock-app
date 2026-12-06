@@ -32,6 +32,16 @@ data class LoginItem(
     val notes: String = "",
     val totpSecret: String? = null,
     val passkey: PasskeyInfo? = null,
+    /**
+     * True when two-factor authentication is enabled for this login.
+     * This is NOT the same as [totpSecret]: the vault can know 2FA is
+     * on (Stitch 02 shows a "2FA" badge on GitHub, Proton Mail and
+     * Cloudflare) without holding the TOTP secret that generates
+     * codes. Only a login with a non-null [totpSecret] shows the
+     * TOTP card on the detail screen; the fake vault's TOTP item is
+     * Proton Mail, not GitHub.
+     */
+    val twoFactorEnabled: Boolean = false,
 ) : VaultItem {
     override val type: ItemType = ItemType.LOGIN
 }

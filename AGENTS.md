@@ -189,3 +189,104 @@ android-jetpack-compose-template. Build-logic precedence:
   lazy) and no ViewModel or screen touches Room in Phase 2; the
   providers stay unused until Phase 4, when the real repository
   lands. Do not delete them as "dead code".
+
+## Rebuild R1 — shared components + Vault Home / Item Detail / Empty Vault (2026-12-06)
+
+Branch `rebuild/r1-components-home`. Screens 02/03/06 rebuilt to the
+Stitch designs; 01/04/05/07/08+ untouched (later waves own them).
+
+### Shared components (`:core:ui`, `core/ui/.../components/`)
+
+- `BottomPillNav` — floating Vault/Settings pill (max 358dp,
+  surface-container, outline-variant border); selected tab is a
+  primary pill (lavender in dark mode). Takes route-agnostic
+  callbacks; the FAB is NOT part of it — screens place their own
+  FAB above it (only Vault Home has one; Empty Vault hides it).
+- `VexIconButton` — icon in a filled 40dp circular container
+  (surface-container-high). Replaces bare `IconButton`s for top-bar
+  and copy actions.
+- `PasswordStrengthIndicator` — bar + label; "Strong" is success
+  green (#55DF94 dark / #006D3F light), NEVER cyan. Built, not yet
+  adopted: screens 07/24/30 adopt it in later waves.
+- `StepProgressBar` — two-segment setup progress (Stitch 05/24).
+  Built, not yet adopted: screens 05/24 adopt it in later waves.
+- `WordGrid` — 3-column grid of 24 individual bordered word cards
+  (Stitch 05). Built, not yet adopted: screen 05 adopts it in a
+  later wave (it currently uses the 2-column `RecoveryWordGrid`).
+- `VexPrimaryButton` gained an optional leading icon (screen 06);
+  new `VexDestructiveButton` (full-width outlined error button for
+  delete, Stitch 03).
+
+### Model / fake data decisions
+
+- `LoginItem.twoFactorEnabled` (new, default false) is the 2FA
+  *badge*, not the TOTP secret: the vault can know 2FA is on
+  without holding the code-generating secret. Only `totpSecret`
+  drives the detail screen's TOTP card.
+- Fake vault (both copies, kept mirrored) follows Stitch 02
+  literally: favourites GitHub + Proton Mail; 2FA on GitHub /
+  Proton / Cloudflare; PayPal has a passkey; usernames
+  sam@auricvex.dev / payments@auricvex.dev / ops@auricvex.dev;
+  card .... 4821 Exp 09/29, not a favourite. The TOTP secret lives
+  on Proton Mail ONLY. Stitch 03 shows the TOTP card on the GitHub
+  detail — that is the Stitch file reusing the GitHub item, not the
+  data: the verification tour must open the Proton item
+  (`tour_route=item/00000000-0000-0000-0000-000000000002`) to see
+  the TOTP card. The tour harness itself takes any route via the
+  `tour_route` intent extra; nothing in it hardcodes GitHub.
+
+### Stitch-vs-spec discrepancies (Stitch followed)
+
+- Screen 06: spec §6.4 says the empty state has "Add your first
+  login + card/note/passkey entries"; Stitch 06 shows only the one
+  "Add your first login" button, so the extra buttons are gone.
+- Screen 02: the design shows the "Synced" chip in the header AND
+  the offline banner below it at the same time; the chip is
+  therefore always shown.
+- Screen 02 avatar tiles vary per item in Stitch (primary /
+  secondary / tertiary containers); rows here use one
+  primary-container tile for logins and surface-container-high
+  icon tiles for cards/notes. Shape (44dp rounded square) and
+  icons match; per-item tint is a known deviation.
+- Screen 02 note subtitle is "Secure note · Updated 14 Nov" in
+  Stitch; rows here show "Secure note" (the fake
+  `updatedAtMs` does not produce 14 Nov).
+- Home rows carry no TOTP countdown (Stitch 02 shows none); the
+  countdown lives on the detail TOTP card only.
+
+### Detekt / ktlint fixes (post-review, same wave)
+
+- `PasswordStrength` and `BottomPillDestination` live in their
+  own files (`PasswordStrength.kt`, `BottomPillDestination.kt`)
+  — detekt MatchingDeclarationName forbids two top-level
+  declarations sharing a file name.
+- `VexIconButton` hardcodes its 40dp size and `DetailRow`
+  carries its own 16dp/12dp padding: both stay at 5 params
+  (detekt LongParameterList flags 6). `DetailGroup` dividers
+  therefore stay edge to edge; the Expiry/CVV row gives each
+  half its own padding instead of relying on the group's.
+- Long composables are split into focused helpers
+  (`SetupBannerHeader`/`SetupBannerFooter`,
+  `VaultHomeContent`, `LoginFieldsGroup`/`PasskeyCard`,
+  `ItemDetailBody`) — detekt LongMethod is 60 lines.
+- `VaultItemRow` rows are `Modifier.clickable` — the bare
+  Row lost its tap when the per-row Card was removed, and
+  detekt flagged the then-unused `onClick`.
+- ktlint 14.2.0 import ordering is plain ASCII sort; the
+  home-screen splitter left double blank lines — both fixed
+  here, watch for them in later waves' splits.
+
+### Primary-button audit (2026-12-06)
+
+Convention: full-width everywhere the design makes it full-width.
+In-scope screens are done (home Edit/Delete full-width; screen 06
+button is content-width because Stitch 06 centres it).
+Out-of-scope wrap-content primaries left for later waves — check
+each against its Stitch screen, do not blanket-convert:
+GeneratorScreen (mode toggle, `weight(1f)` — intentional),
+LoginForm "Add 2FA" (07), ShowRecoveryCode "Show as encrypted
+QR" (17), EncryptedQr "Done" / "Create encrypted QR" (18),
+AutofillSetup (09), ChangePassword (15), CsvImport (29),
+ImportExportFile (35), RenameDevice (37), RotateRecoveryCode
+(16), RotateVaultKeyCodeChoice (22), RotateVaultKeyDone (23),
+RotateVaultKey (21), SyncConflictMerge (33), SyncConflict (31).

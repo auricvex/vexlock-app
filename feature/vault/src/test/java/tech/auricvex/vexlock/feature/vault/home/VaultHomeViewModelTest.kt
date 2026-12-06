@@ -20,7 +20,7 @@ class VaultHomeViewModelTest {
         assertEquals(1, state.items.filterIsInstance<CardItem>().size)
         assertEquals(1, state.items.filterIsInstance<SecureNoteItem>().size)
         assertFalse(state.isEmpty)
-        assertEquals(listOf("GitHub", "Cloudflare", "Sapphire Visa"), state.favouriteItems.map { it.title })
+        assertEquals(listOf("GitHub", "Proton Mail"), state.favouriteItems.map { it.title })
     }
 
     @Test
@@ -42,9 +42,10 @@ class VaultHomeViewModelTest {
                 .map { it.title },
         )
 
-        viewModel.onQueryChange("ade@proton.me")
+        // Stitch 02 gives Proton Mail and Linear the same username.
+        viewModel.onQueryChange("sam@auricvex.dev")
         assertEquals(
-            listOf("Proton Mail"),
+            listOf("Proton Mail", "Linear"),
             viewModel.uiState.value.filteredItems
                 .map { it.title },
         )
@@ -77,7 +78,7 @@ class VaultHomeViewModelTest {
 
         viewModel.onFilterSelected(VaultFilter.PASSKEYS)
         assertEquals(
-            listOf("GitHub"),
+            listOf("GitHub", "PayPal"),
             viewModel.uiState.value.filteredItems
                 .map { it.title },
         )
@@ -95,16 +96,16 @@ class VaultHomeViewModelTest {
 
     @Test
     fun toggleFavourite_updatesTheItem() {
-        viewModel.onToggleFavourite("00000000-0000-0000-0000-000000000002")
+        viewModel.onToggleFavourite("00000000-0000-0000-0000-000000000005")
         assertTrue(
             viewModel.uiState.value.favouriteItems
-                .any { it.itemId == "00000000-0000-0000-0000-000000000002" },
+                .any { it.itemId == "00000000-0000-0000-0000-000000000005" },
         )
 
-        viewModel.onToggleFavourite("00000000-0000-0000-0000-000000000001")
+        viewModel.onToggleFavourite("00000000-0000-0000-0000-000000000002")
         assertFalse(
             viewModel.uiState.value.favouriteItems
-                .any { it.itemId == "00000000-0000-0000-0000-000000000001" },
+                .any { it.itemId == "00000000-0000-0000-0000-000000000002" },
         )
     }
 

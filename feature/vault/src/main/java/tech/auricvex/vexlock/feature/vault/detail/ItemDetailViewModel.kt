@@ -72,6 +72,16 @@ class ItemDetailViewModel
             _uiState.update { it.copy(copiedMessage = "Copied to clipboard") }
         }
 
+        /**
+         * Fake website launch (Stitch 03 shows an open-in-new action
+         * on the Website row): Phase 4 opens the item URL in Custom
+         * Tabs. Phase 2 has no browser wiring, so this is a no-op
+         * by design — never a copy.
+         */
+        fun onOpenWebsite() {
+            Unit
+        }
+
         fun onDismissCopied() {
             _uiState.update { it.copy(copiedMessage = null) }
         }
