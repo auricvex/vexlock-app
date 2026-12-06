@@ -135,6 +135,7 @@ private fun RenameDeviceCard(
         }
     }
 }
+
 /** Uppercase label + name field (screen 37). */
 @Suppress("ktlint:standard:function-naming")
 @Composable

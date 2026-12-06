@@ -311,8 +311,7 @@ private fun SelectionRadioDot(selected: Boolean) {
                             Color.Transparent
                         },
                     shape = CircleShape,
-                )
-                .border(
+                ).border(
                     width = if (selected) 4.dp else 2.dp,
                     color =
                         if (selected) {

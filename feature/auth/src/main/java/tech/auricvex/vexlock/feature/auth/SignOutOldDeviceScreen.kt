@@ -207,6 +207,7 @@ private fun SignOutActions(
         }
     }
 }
+
 /**
  * Primary CTA in saturated brand violet #6D28D9 with white text.
  * Only screen 42 hardcodes this colour (not the theme dark primary),

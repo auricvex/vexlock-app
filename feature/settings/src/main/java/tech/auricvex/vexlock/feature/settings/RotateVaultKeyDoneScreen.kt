@@ -94,8 +94,7 @@ private fun VaultKeyRotatedBadge() {
                 .background(
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     shape = CircleShape,
-                )
-                .border(
+                ).border(
                     width = 1.dp,
                     color = MaterialTheme.colorScheme.outlineVariant,
                     shape = CircleShape,
