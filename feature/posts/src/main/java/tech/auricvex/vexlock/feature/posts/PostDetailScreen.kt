@@ -12,6 +12,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
+// @Composable functions use PascalCase by Compose convention; ktlint 1.5
+// function-naming flags them, so this one is suppressed, not renamed.
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun PostDetailScreen(viewModel: PostDetailViewModel = hiltViewModel()) {
     val post by viewModel.post.collectAsStateWithLifecycle()

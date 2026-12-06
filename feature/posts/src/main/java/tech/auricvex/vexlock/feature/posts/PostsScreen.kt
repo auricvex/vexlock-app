@@ -21,6 +21,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tech.auricvex.vexlock.core.model.Post
 
+// @Composable functions use PascalCase by Compose convention; ktlint 1.5
+// function-naming flags them, so this one is suppressed, not renamed.
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun PostsScreen(
     onPostClick: (Int) -> Unit,
@@ -30,31 +33,43 @@ fun PostsScreen(
     PostsScreenContent(uiState = uiState, onPostClick = onPostClick)
 }
 
+// @Composable functions use PascalCase by Compose convention; ktlint 1.5
+// function-naming flags them, so this one is suppressed, not renamed.
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun PostsScreenContent(
     uiState: PostsUiState,
     onPostClick: (Int) -> Unit,
 ) {
     when (uiState) {
-        PostsUiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
-        }
-        is PostsUiState.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(uiState.message, style = MaterialTheme.typography.bodyLarge)
-        }
-        is PostsUiState.Success -> LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            items(uiState.posts, key = { it.id }) { post ->
-                PostRow(post = post, onClick = { onPostClick(post.id) })
+        PostsUiState.Loading ->
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
             }
-        }
+        is PostsUiState.Error ->
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(uiState.message, style = MaterialTheme.typography.bodyLarge)
+            }
+        is PostsUiState.Success ->
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(uiState.posts, key = { it.id }) { post ->
+                    PostRow(post = post, onClick = { onPostClick(post.id) })
+                }
+            }
     }
 }
 
+// @Composable functions use PascalCase by Compose convention; ktlint 1.5
+// function-naming flags them, so this one is suppressed, not renamed.
+@Suppress("ktlint:standard:function-naming")
 @Composable
-private fun PostRow(post: Post, onClick: () -> Unit) {
+private fun PostRow(
+    post: Post,
+    onClick: () -> Unit,
+) {
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Column(Modifier.padding(16.dp)) {
             Text(post.title, style = MaterialTheme.typography.titleMedium)

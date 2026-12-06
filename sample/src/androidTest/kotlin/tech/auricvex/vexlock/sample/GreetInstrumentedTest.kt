@@ -1,12 +1,12 @@
 package tech.auricvex.vexlock.sample
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import tech.auricvex.vexlock.Formality
-import tech.auricvex.vexlock.Greeter
-import tech.auricvex.vexlock.greet
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import tech.auricvex.vexlock.Formality
+import tech.auricvex.vexlock.Greeter
+import tech.auricvex.vexlock.greet
 
 /**
  * Exercises the real FFI surface on device: Rust -> JNA -> Kotlin.
