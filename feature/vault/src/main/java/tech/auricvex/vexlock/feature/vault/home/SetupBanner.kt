@@ -32,7 +32,6 @@ import tech.auricvex.vexlock.core.ui.theme.LocalVexLockSpacing
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
 // function-naming flags them, so these are suppressed, not renamed.
 
-
 /**
  * "Finish setting up VexLock" card (Stitch 02): a primary-bordered
  * container, the "0 of 2" pill badge, bordered rows with checkbox
@@ -58,35 +57,7 @@ internal fun SetupBanner(
             modifier = Modifier.padding(spacing.lg),
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(spacing.md),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(spacing.xs),
-                ) {
-                    Text(
-                        text = "Finish setting up VexLock",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        text = "Enable autofill for apps and Chrome.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                ) {
-                    Text(
-                        text = "0 of 2",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
-                }
-            }
+            SetupBannerHeader()
             SetupBannerRow(
                 text = "Make VexLock your autofill",
                 onClick = onAutofillClick,
@@ -95,43 +66,86 @@ internal fun SetupBanner(
                 text = "Turn it on in Chrome",
                 onClick = onAutofillClick,
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-            ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .height(40.dp),
-                    shape = RoundedCornerShape(8.dp),
-                    colors =
-                        ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                ) {
-                    Text(text = "Not now · 24h")
-                }
-                OutlinedButton(
-                    onClick = onDismiss,
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .height(40.dp),
-                    shape = RoundedCornerShape(8.dp),
-                    colors =
-                        ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                ) {
-                    Text(text = "Don’t ask again")
-                }
-            }
+            SetupBannerFooter(onDismiss = onDismiss)
         }
     }
 }
 
+/** Title + subtitle with the "0 of 2" pill badge. */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun SetupBannerHeader() {
+    val spacing = LocalVexLockSpacing.current
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(spacing.md),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(spacing.xs),
+        ) {
+            Text(
+                text = "Finish setting up VexLock",
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = "Enable autofill for apps and Chrome.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            Text(
+                text = "0 of 2",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            )
+        }
+    }
+}
+
+/** Two bordered footer buttons instead of plain text links. */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun SetupBannerFooter(onDismiss: () -> Unit) {
+    val spacing = LocalVexLockSpacing.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+    ) {
+        OutlinedButton(
+            onClick = onDismiss,
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .height(40.dp),
+            shape = RoundedCornerShape(8.dp),
+            colors =
+                ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+        ) {
+            Text(text = "Not now · 24h")
+        }
+        OutlinedButton(
+            onClick = onDismiss,
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .height(40.dp),
+            shape = RoundedCornerShape(8.dp),
+            colors =
+                ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+        ) {
+            Text(text = "Don’t ask again")
+        }
+    }
+}
 
 /** One autofill setup row inside the setup banner. */
 @Suppress("ktlint:standard:function-naming")

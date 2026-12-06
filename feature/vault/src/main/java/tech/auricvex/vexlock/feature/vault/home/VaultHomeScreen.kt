@@ -34,7 +34,6 @@ import tech.auricvex.vexlock.feature.vault.components.CopiedMessage
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
 // function-naming flags them, so these are suppressed, not renamed.
 
-
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
 // function-naming flags them, so these are suppressed, not renamed.
 
@@ -79,39 +78,12 @@ fun VaultHomeScreen(
                         modifier = Modifier.weight(1f),
                     )
                 } else {
-                    Column(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(spacing.md),
-                    ) {
-                        if (state.isOffline) {
-                            OfflineBanner()
-                        }
-                        if (state.showSetupBanner) {
-                            SetupBanner(
-                                onAutofillClick = { onNavigate(SettingsDestinations.AUTOFILL) },
-                                onDismiss = viewModel::onDismissSetupBanner,
-                            )
-                        }
-                        SearchAndFilters(
-                            query = state.query,
-                            onQueryChange = viewModel::onQueryChange,
-                            selectedFilter = state.selectedFilter,
-                            onFilterSelected = viewModel::onFilterSelected,
-                        )
-                        HomeItemLists(
-                            state = state,
-                            onNavigate = onNavigate,
-                            onCopyItem = viewModel::onCopyItem,
-                        )
-                        val copiedMessage = state.copiedMessage
-                        if (copiedMessage != null) {
-                            CopiedMessage(text = copiedMessage)
-                        }
-                        Spacer(modifier = Modifier.height(88.dp))
-                    }
+                    VaultHomeContent(
+                        state = state,
+                        onNavigate = onNavigate,
+                        viewModel = viewModel,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
         }
@@ -130,6 +102,51 @@ fun VaultHomeScreen(
     }
 }
 
+/**
+ * Non-empty home content: offline banner, setup card, search and
+ * filters, the item lists, and bottom clearance for the FAB and
+ * the pill nav.
+ */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+internal fun VaultHomeContent(
+    state: VaultHomeUiState,
+    onNavigate: (String) -> Unit,
+    viewModel: VaultHomeViewModel,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = LocalVexLockSpacing.current
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
+    ) {
+        if (state.isOffline) {
+            OfflineBanner()
+        }
+        if (state.showSetupBanner) {
+            SetupBanner(
+                onAutofillClick = { onNavigate(SettingsDestinations.AUTOFILL) },
+                onDismiss = viewModel::onDismissSetupBanner,
+            )
+        }
+        SearchAndFilters(
+            query = state.query,
+            onQueryChange = viewModel::onQueryChange,
+            selectedFilter = state.selectedFilter,
+            onFilterSelected = viewModel::onFilterSelected,
+        )
+        HomeItemLists(
+            state = state,
+            onNavigate = onNavigate,
+            onCopyItem = viewModel::onCopyItem,
+        )
+        val copiedMessage = state.copiedMessage
+        if (copiedMessage != null) {
+            CopiedMessage(text = copiedMessage)
+        }
+        Spacer(modifier = Modifier.height(88.dp))
+    }
+}
 
 /** Round + button that opens Add Login (screen 07). */
 @Suppress("ktlint:standard:function-naming")

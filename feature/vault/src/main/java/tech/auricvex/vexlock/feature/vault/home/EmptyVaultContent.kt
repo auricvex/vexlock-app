@@ -28,7 +28,6 @@ import tech.auricvex.vexlock.feature.vault.VaultDestinations
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
 // function-naming flags them, so these are suppressed, not renamed.
 
-
 /**
  * Empty vault state (screen 06): the same `home` route with no
  * items. The FAB is hidden here — it overlapped the "Add your

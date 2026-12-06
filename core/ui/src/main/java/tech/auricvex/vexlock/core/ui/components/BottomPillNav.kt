@@ -27,12 +27,6 @@ import androidx.compose.ui.unit.dp
 // @Composable functions use PascalCase by Compose convention; ktlint
 // function-naming flags them, so these are suppressed, not renamed.
 
-/** Which tab of [BottomPillNav] is selected. */
-enum class BottomPillDestination {
-    VAULT,
-    SETTINGS,
-}
-
 /**
  * Floating Vault / Settings pill navigation (Stitch 02/03/06): a
  * full-width (max 358dp) rounded-full bar on surface-container with

@@ -103,27 +103,12 @@ fun ItemDetailScreen(
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 } else {
-                    Column(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(spacing.md),
-                    ) {
-                        ItemHero(item = item)
-                        when (item) {
-                            is LoginItem -> LoginDetailContent(item = item, state = state, viewModel = viewModel)
-                            is CardItem -> CardDetailContent(item = item, state = state, viewModel = viewModel)
-                            is SecureNoteItem -> NoteDetailContent(item = item)
-                        }
-                        ItemDetailActions(
-                            item = item,
-                            state = state,
-                            onEdit = { onNavigate(editRouteFor(item)) },
-                            onDelete = viewModel::onDelete,
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
+                    ItemDetailBody(
+                        item = item,
+                        state = state,
+                        viewModel = viewModel,
+                        onNavigate = onNavigate,
+                    )
                 }
             }
         }
@@ -136,6 +121,39 @@ fun ItemDetailScreen(
                     .align(Alignment.BottomCenter)
                     .padding(start = spacing.lg, end = spacing.lg, bottom = spacing.lg),
         )
+    }
+}
+
+/** Scrollable detail body: hero, type content, actions. */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun ItemDetailBody(
+    item: VaultItem,
+    state: ItemDetailUiState,
+    viewModel: ItemDetailViewModel,
+    onNavigate: (String) -> Unit,
+) {
+    val spacing = LocalVexLockSpacing.current
+    Column(
+        modifier =
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
+    ) {
+        ItemHero(item = item)
+        when (item) {
+            is LoginItem -> LoginDetailContent(item = item, state = state, viewModel = viewModel)
+            is CardItem -> CardDetailContent(item = item, state = state, viewModel = viewModel)
+            is SecureNoteItem -> NoteDetailContent(item = item)
+        }
+        ItemDetailActions(
+            item = item,
+            state = state,
+            onEdit = { onNavigate(editRouteFor(item)) },
+            onDelete = viewModel::onDelete,
+        )
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 

@@ -31,7 +31,6 @@ import tech.auricvex.vexlock.core.ui.theme.LocalVexLockSpacing
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
 // function-naming flags them, so these are suppressed, not renamed.
 
-
 /**
  * Home header (Stitch 02/06): logo tile, "Vault" + item count, and
  * the "Synced" status chip on the right. The chip is always shown —
@@ -85,7 +84,6 @@ internal fun VaultHomeHeader(itemCount: Int) {
     }
 }
 
-
 /** "Synced" pill chip with a green dot (Stitch 02 header). */
 @Suppress("ktlint:standard:function-naming")
 @Composable
@@ -116,7 +114,6 @@ internal fun SyncedStatusChip() {
         }
     }
 }
-
 
 /**
  * Offline banner. Unchanged from Phase 2 — the verification pass

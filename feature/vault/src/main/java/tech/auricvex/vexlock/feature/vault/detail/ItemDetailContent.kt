@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import tech.auricvex.vexlock.core.model.CardItem
 import tech.auricvex.vexlock.core.model.LoginItem
+import tech.auricvex.vexlock.core.model.PasskeyInfo
 import tech.auricvex.vexlock.core.model.SecureNoteItem
 import tech.auricvex.vexlock.core.ui.components.VexIconButton
 import tech.auricvex.vexlock.core.ui.theme.VexLockMonoTypography
@@ -60,81 +61,101 @@ internal fun LoginDetailContent(
                 onCopy = viewModel::onCopy,
             )
         }
-        DetailGroup {
-            DetailRow(
-                label = "Username",
-                value = item.username,
-                onCopy = viewModel::onCopy,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            PasswordDetailRow(
-                password = item.password,
-                visible = state.passwordVisible,
-                onToggleVisibility = viewModel::onTogglePasswordVisibility,
-                onCopy = viewModel::onCopy,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            DetailRow(
-                label = "Website",
-                value =
-                    item.url
-                        .removePrefix("https://")
-                        .removePrefix("http://")
-                        .substringBefore("/"),
-                onCopy = viewModel::onCopy,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                trailing = {
-                    VexIconButton(
-                        imageVector = Icons.Filled.OpenInNew,
-                        contentDescription = "Open website",
-                        onClick = viewModel::onOpenWebsite,
-                    )
-                },
-            )
-        }
+        LoginFieldsGroup(item = item, state = state, viewModel = viewModel)
         val passkey = item.passkey
         if (passkey != null) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors =
-                    CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Surface(
-                        modifier = Modifier.size(36.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Filled.Key,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                    }
-                    Text(
-                        text = "Passkey saved for ${passkey.rpId}",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
+            PasskeyCard(passkey = passkey)
         }
         if (item.notes.isNotBlank()) {
             DetailRow(
                 label = "Notes",
                 value = item.notes,
                 onCopy = viewModel::onCopy,
+            )
+        }
+    }
+}
+
+/**
+ * Username / password / website in one shared container. The
+ * Website row opens the site — its trailing action is open-in-new,
+ * not copy.
+ */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun LoginFieldsGroup(
+    item: LoginItem,
+    state: ItemDetailUiState,
+    viewModel: ItemDetailViewModel,
+) {
+    DetailGroup {
+        DetailRow(
+            label = "Username",
+            value = item.username,
+            onCopy = viewModel::onCopy,
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        PasswordDetailRow(
+            password = item.password,
+            visible = state.passwordVisible,
+            onToggleVisibility = viewModel::onTogglePasswordVisibility,
+            onCopy = viewModel::onCopy,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        DetailRow(
+            label = "Website",
+            value =
+                item.url
+                    .removePrefix("https://")
+                    .removePrefix("http://")
+                    .substringBefore("/"),
+            onCopy = viewModel::onCopy,
+            trailing = {
+                VexIconButton(
+                    imageVector = Icons.Filled.OpenInNew,
+                    contentDescription = "Open website",
+                    onClick = viewModel::onOpenWebsite,
+                )
+            },
+        )
+    }
+}
+
+/** "Passkey saved for ..." card (Stitch 03). */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun PasskeyCard(passkey: PasskeyInfo) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                modifier = Modifier.size(36.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Filled.Key,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+            Text(
+                text = "Passkey saved for ${passkey.rpId}",
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
     }
@@ -203,28 +224,32 @@ internal fun CardDetailContent(
                 label = "Cardholder name",
                 value = item.cardholderName,
                 onCopy = viewModel::onCopy,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             DetailRow(
                 label = "Card number",
                 value = item.cardNumber,
                 onCopy = viewModel::onCopy,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 mono = true,
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                DetailRow(
-                    label = "Expiry",
-                    value = item.expiry,
-                    onCopy = viewModel::onCopy,
-                    modifier = Modifier.weight(1f),
-                )
-                Column(modifier = Modifier.weight(1f)) {
+                Box(modifier = Modifier.weight(1f)) {
+                    DetailRow(
+                        label = "Expiry",
+                        value = item.expiry,
+                        onCopy = viewModel::onCopy,
+                    )
+                }
+                Column(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
                     Text(
                         text = "CVV",
                         style = MaterialTheme.typography.labelMedium,
@@ -242,7 +267,6 @@ internal fun CardDetailContent(
                     label = "Notes",
                     value = item.notes,
                     onCopy = viewModel::onCopy,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 )
             }
         }

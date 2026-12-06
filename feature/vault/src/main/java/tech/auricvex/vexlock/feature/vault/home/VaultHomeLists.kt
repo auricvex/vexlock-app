@@ -30,7 +30,6 @@ import tech.auricvex.vexlock.feature.vault.components.VaultItemGroup
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
 // function-naming flags them, so these are suppressed, not renamed.
 
-
 /** Search field and the All/Logins/Cards/Notes/Passkeys filter chips. */
 @Suppress("ktlint:standard:function-naming")
 @Composable
@@ -95,7 +94,6 @@ internal fun SearchAndFilters(
         }
     }
 }
-
 
 /** Favourites section, all-items list, or the empty-search state. */
 @Suppress("ktlint:standard:function-naming")

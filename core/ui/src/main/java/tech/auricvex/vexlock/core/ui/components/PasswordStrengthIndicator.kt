@@ -22,19 +22,6 @@ import tech.auricvex.vexlock.core.ui.theme.LocalVexLockSemanticColors
 // function-naming flags them, so these are suppressed, not renamed.
 
 /**
- * Password strength levels. The fill fraction follows the Stitch 24
- * design: "Strong" fills four fifths of the bar.
- */
-enum class PasswordStrength(
-    val fraction: Float,
-    val label: String,
-) {
-    WEAK(0.25f, "Weak"),
-    MEDIUM(0.5f, "Medium"),
-    STRONG(0.8f, "Strong"),
-}
-
-/**
  * Password strength bar + label (Stitch 24): a 6dp rounded-full
  * track on surface-variant with a coloured fill, and a label in the
  * same colour. "Strong" is success green (#55DF94 dark / #006D3F
