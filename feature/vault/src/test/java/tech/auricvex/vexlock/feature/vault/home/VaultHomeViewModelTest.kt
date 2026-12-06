@@ -42,9 +42,10 @@ class VaultHomeViewModelTest {
                 .map { it.title },
         )
 
+        // Stitch 02 gives Proton Mail and Linear the same username.
         viewModel.onQueryChange("sam@auricvex.dev")
         assertEquals(
-            listOf("Proton Mail"),
+            listOf("Proton Mail", "Linear"),
             viewModel.uiState.value.filteredItems
                 .map { it.title },
         )
