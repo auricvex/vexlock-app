@@ -35,7 +35,10 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.activity.compose)
     implementation(libs.coil.compose)
+    // Back-arrow icon for VexLockScaffold; version managed by the Compose BOM.
+    implementation(libs.androidx.compose.material.icons.extended)
     debugImplementation(libs.androidx.ui.tooling)
+    testImplementation(libs.junit)
 }
 
 detekt {
