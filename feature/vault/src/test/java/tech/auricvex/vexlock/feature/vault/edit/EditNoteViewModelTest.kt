@@ -17,7 +17,10 @@ class EditNoteViewModelTest {
     fun prefill_loadsHomeWifiNoteIntoTheForm() {
         val form = viewModelFor("00000000-0000-0000-0000-000000000007").uiState.value.form
         assertEquals("Home Wi-Fi & Router", form.title)
-        assertEquals("Network: HomeWiFi-5G\nRouter admin: http://192.168.1.1", form.body)
+        assertEquals(
+            "Network: VexHome-5G\nPassphrase: river-stone-cloud-92\nRouter admin: 192.168.1.1",
+            form.body,
+        )
     }
 
     @Test
