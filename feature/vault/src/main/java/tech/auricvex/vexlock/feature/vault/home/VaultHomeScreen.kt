@@ -43,6 +43,7 @@ import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
 import tech.auricvex.vexlock.core.ui.components.VexSecondaryButton
 import tech.auricvex.vexlock.core.ui.theme.LocalVexLockSpacing
+import tech.auricvex.vexlock.feature.settings.SettingsDestinations
 import tech.auricvex.vexlock.feature.vault.VaultDestinations
 import tech.auricvex.vexlock.feature.vault.components.CopiedMessage
 import tech.auricvex.vexlock.feature.vault.components.SectionHeader
@@ -83,7 +84,7 @@ fun VaultHomeScreen(
             title = "Vault",
             modifier = Modifier.fillMaxSize(),
             actions = {
-                IconButton(onClick = { onNavigate("settings") }) {
+                IconButton(onClick = { onNavigate(SettingsDestinations.SETTINGS) }) {
                     Icon(
                         imageVector = Icons.Filled.Settings,
                         contentDescription = "Settings",
@@ -98,7 +99,7 @@ fun VaultHomeScreen(
             SyncStatus(isOffline = state.isOffline)
             if (state.showSetupBanner) {
                 SetupBanner(
-                    onAutofillClick = { onNavigate("settings/autofill") },
+                    onAutofillClick = { onNavigate(SettingsDestinations.AUTOFILL) },
                     onDismiss = viewModel::onDismissSetupBanner,
                 )
             }

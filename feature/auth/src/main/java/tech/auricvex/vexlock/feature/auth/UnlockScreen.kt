@@ -1,6 +1,5 @@
 package tech.auricvex.vexlock.feature.auth
 
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -12,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -83,6 +83,13 @@ fun UnlockScreen(
     viewModel: UnlockViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    // Auto-navigate home on unlock (review fix 1): the unlocked state
+    // used to need a second tap on "Continue to my vault".
+    LaunchedEffect(uiState.unlocked) {
+        if (uiState.unlocked) {
+            onNavigate(AuthDestinations.VAULT_HOME)
+        }
+    }
     VexLockScaffold(title = "Unlock", modifier = modifier) {
         Text(text = "Welcome back", style = MaterialTheme.typography.headlineMedium)
         Text(
@@ -90,7 +97,11 @@ fun UnlockScreen(
             style = MaterialTheme.typography.bodyLarge,
         )
         if (uiState.unlocked) {
-            UnlockedContent(onNavigate = onNavigate)
+            Text(
+                text = "Vault unlocked",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
         } else if (uiState.useBiometric) {
             BiometricContent(
                 onBiometricUnlock = viewModel::onBiometricUnlock,
@@ -106,22 +117,6 @@ fun UnlockScreen(
             )
         }
     }
-}
-
-@Suppress("ktlint:standard:function-naming")
-@Composable
-private fun UnlockedContent(onNavigate: (String) -> Unit) {
-    Text(
-        text = "Vault unlocked",
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-    )
-    Spacer(modifier = Modifier.height(8.dp))
-    VexPrimaryButton(
-        text = "Continue to my vault",
-        onClick = { onNavigate(AuthDestinations.VAULT_HOME) },
-        modifier = Modifier.fillMaxWidth(),
-    )
 }
 
 @Suppress("ktlint:standard:function-naming")

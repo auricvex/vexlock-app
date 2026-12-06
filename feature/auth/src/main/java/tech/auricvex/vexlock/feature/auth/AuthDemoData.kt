@@ -49,6 +49,9 @@ object AuthDemoData {
             ),
         )
 
+    // Phase 4: remove (see the Phase 4 removal checklist in
+    // ~/workspace/dev-vm/projects/vexlock-app.md).
+
     /** Demo unlock password for the Unlock screen (fake, Phase 2 only). */
     const val DEMO_UNLOCK_PASSWORD: String = "demo-unlock-password"
 

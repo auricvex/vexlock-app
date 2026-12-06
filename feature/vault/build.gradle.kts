@@ -39,6 +39,9 @@ dependencies {
     // (fake data only, no Room), so the dependency is unused. Re-add
     // it when the Phase 4 repository lands.
     implementation(project(":core:ui"))
+    // Route constants only: VaultHomeScreen navigates to the settings
+    // hub and autofill screens via SettingsDestinations (review fix 1).
+    implementation(project(":feature:settings"))
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
