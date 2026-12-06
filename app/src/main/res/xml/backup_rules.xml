@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spec §6.3: no app data may leave the device. Pre-Android 12 companion
+     to data_extraction_rules.xml (which only applies on API 31+):
+     android:allowBackup="false" already disables cloud backup there, and
+     these rules exclude everything from full backup / device transfer. -->
+<full-backup-content>
+    <exclude domain="root" path="." />
+    <exclude domain="file" path="." />
+    <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="external" path="." />
+</full-backup-content>

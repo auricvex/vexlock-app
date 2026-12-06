@@ -81,13 +81,13 @@ licenses:
 bindings:
     ./gradlew :library:generateUniffiBindings
 
-# Build the AAR and the sample APK.
+# Build the AAR and the app APK.
 android-build:
-    ./gradlew :library:assembleRelease :sample:assembleDebug
+    ./gradlew :library:assembleRelease :app:assembleDebug
 
 # Lint, detekt and ktlint on the hand-written Kotlin only.
 android-check:
-    ./gradlew :library:lintRelease :sample:lintDebug :core:ui:lintDebug :core:data:lintDebug :feature:posts:lintDebug :library:detekt :sample:detekt :core:ui:detekt :core:data:detekt :feature:posts:detekt :library:ktlintCheck :sample:ktlintCheck :core:model:ktlintCheck :core:ui:ktlintCheck :core:data:ktlintCheck :feature:posts:ktlintCheck
+    ./gradlew :library:lintRelease :app:lintDebug :core:ui:lintDebug :core:data:lintDebug :feature:vault:lintDebug :feature:auth:lintDebug :feature:settings:lintDebug :feature:generator:lintDebug :library:detekt :app:detekt :core:ui:detekt :core:data:detekt :feature:vault:detekt :feature:auth:detekt :feature:settings:detekt :feature:generator:detekt :library:ktlintCheck :app:ktlintCheck :core:model:ktlintCheck :core:ui:ktlintCheck :core:data:ktlintCheck :feature:vault:ktlintCheck :feature:auth:ktlintCheck :feature:settings:ktlintCheck :feature:generator:ktlintCheck
 
 # Verify 16 KB page alignment on the release .so files.
 check-16k:

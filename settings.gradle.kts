@@ -15,8 +15,11 @@ dependencyResolutionManagement {
 }
 rootProject.name = "vexlock-app"
 include(":library")
-include(":sample")
+include(":app")
 include(":core:model")
 include(":core:ui")
 include(":core:data")
-include(":feature:posts")
+include(":feature:vault")
+include(":feature:auth")
+include(":feature:settings")
+include(":feature:generator")
