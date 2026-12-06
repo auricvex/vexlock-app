@@ -23,6 +23,7 @@ class ItemDetailViewModelTest {
         assertEquals("auricvex", item.username)
         assertEquals("github.com", item.passkey?.rpId)
         assertTrue(item.favourite)
+        assertTrue(item.twoFactorEnabled)
         assertFalse(state.hasTotp)
     }
 
@@ -31,6 +32,9 @@ class ItemDetailViewModelTest {
         val state = viewModelFor("00000000-0000-0000-0000-000000000002").uiState.value
         val item = state.item as LoginItem
         assertEquals("Proton Mail", item.title)
+        assertEquals("sam@auricvex.dev", item.username)
+        assertTrue(item.favourite)
+        assertTrue(item.twoFactorEnabled)
         assertTrue(state.hasTotp)
         assertNull(item.passkey)
         assertEquals("482 910", state.totpCode)

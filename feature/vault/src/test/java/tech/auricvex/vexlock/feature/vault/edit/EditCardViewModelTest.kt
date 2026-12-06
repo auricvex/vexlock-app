@@ -18,10 +18,10 @@ class EditCardViewModelTest {
         val form = viewModelFor("00000000-0000-0000-0000-000000000006").uiState.value.form
         assertEquals("Sapphire Visa", form.title)
         assertEquals("Ade M Ramdani", form.cardholderName)
-        assertEquals("4111 1111 1111 1111", form.cardNumber)
-        assertEquals("12/29", form.expiry)
+        assertEquals("4111 1111 1111 4821", form.cardNumber)
+        assertEquals("09/29", form.expiry)
         assertEquals("123", form.cvv)
-        assertTrue(form.favourite)
+        assertFalse(form.favourite)
     }
 
     @Test
