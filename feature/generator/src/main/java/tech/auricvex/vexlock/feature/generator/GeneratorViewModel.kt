@@ -18,10 +18,31 @@ enum class GeneratorMode {
 }
 
 /**
+ * The Stitch 30 passphrase example, shown as the static "Passphrase
+ * preview" and as the generated passphrase the first time the
+ * passphrase tab is opened with the default 4 words — the design's
+ * seed-0 behaviour, ported literally (its word list is
+ * river / stone / cloud / amber / forest / meadow / breeze / summit /
+ * canyon / lantern). Regenerating draws a fresh random passphrase.
+ */
+internal const val DESIGN_PASSPHRASE_PREVIEW: String = "river-stone-cloud-92"
+
+/** Passphrase for [wordCount]: the design preview at 4 words, random otherwise. */
+internal fun passphraseFor(
+    wordCount: Int,
+    random: SecureRandom = SecureRandom(),
+): String =
+    if (wordCount == GeneratorSettings.DEFAULT_PASSPHRASE_WORDS) {
+        DESIGN_PASSPHRASE_PREVIEW
+    } else {
+        generatePassphrase(wordCount, random)
+    }
+
+/**
  * Small built-in word list for fake passphrases. Phase 2 only: the
  * real generator (Phase 4) takes its words from vexlock-core (BIP39
  * list) and its randomness from the core RNG. This list is
- * intentionally short (48 words) and English-only; 4 words from it
+ * intentionally short (50 words) and English-only; 4 words from it
  * is only ~22 bits of entropy, so it must not ship past Phase 2.
  * It is demo data, not a security boundary.
  */
@@ -75,6 +96,8 @@ internal val FAKE_PASSPHRASE_WORDS: List<String> =
         "dune",
         "elm",
         "fern",
+        "stone",
+        "cloud",
     )
 
 /** Fake UI state for the Password Generator (screen 30). */
@@ -83,6 +106,7 @@ data class GeneratorUiState(
     val settings: GeneratorSettings = GeneratorSettings(),
     val generated: String = "",
     val copied: Boolean = false,
+    val used: Boolean = false,
 )
 
 /**
@@ -109,8 +133,22 @@ class GeneratorViewModel
 
         fun onModeChange(mode: GeneratorMode) {
             _uiState.update {
-                it.copy(mode = mode, copied = false, generated = generate(it.settings, mode))
+                it.copy(
+                    mode = mode,
+                    copied = false,
+                    generated =
+                        if (mode == GeneratorMode.PASSPHRASE) {
+                            passphraseFor(it.settings.passphraseWords)
+                        } else {
+                            generate(it.settings, mode)
+                        },
+                )
             }
+        }
+
+        /** The preview card's "Use": switch to passphrase mode with the design preview. */
+        fun onUsePassphrasePreview() {
+            onModeChange(GeneratorMode.PASSPHRASE)
         }
 
         fun onLengthChange(length: Int) {
@@ -148,7 +186,12 @@ class GeneratorViewModel
                 it.copy(
                     settings = it.settings.copy(passphraseWords = clamped),
                     copied = false,
-                    generated = generate(it.settings.copy(passphraseWords = clamped), it.mode),
+                    generated =
+                        if (it.mode == GeneratorMode.PASSPHRASE) {
+                            passphraseFor(clamped)
+                        } else {
+                            generate(it.settings.copy(passphraseWords = clamped), it.mode)
+                        },
                 )
             }
         }
@@ -165,6 +208,15 @@ class GeneratorViewModel
          */
         fun onCopy() {
             _uiState.update { it.copy(copied = true) }
+        }
+
+        /**
+         * Fake use: marks the output used; the screen shows the
+         * "Password copied" confirmation and dismisses the sheet.
+         * Phase 4 hands the generated value back to the calling form.
+         */
+        fun onUsePassword() {
+            _uiState.update { it.copy(used = true, copied = true) }
         }
     }
 

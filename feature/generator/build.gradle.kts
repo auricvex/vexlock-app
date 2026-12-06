@@ -38,6 +38,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.ui)
     implementation(libs.androidx.material3)
+    // Material icons (core + extended); version managed by the Compose BOM.
+    implementation(libs.androidx.compose.material.icons.extended)
     testImplementation(libs.junit)
 }
 
