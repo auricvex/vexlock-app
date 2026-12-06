@@ -108,6 +108,7 @@ fun ItemDetailScreen(
                         state = state,
                         viewModel = viewModel,
                         onNavigate = onNavigate,
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }
@@ -132,13 +133,11 @@ private fun ItemDetailBody(
     state: ItemDetailUiState,
     viewModel: ItemDetailViewModel,
     onNavigate: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val spacing = LocalVexLockSpacing.current
     Column(
-        modifier =
-            Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState()),
+        modifier = modifier.verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
         ItemHero(item = item)
