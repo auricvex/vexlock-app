@@ -4,14 +4,22 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.navigation.compose.rememberNavController
+import dagger.hilt.android.AndroidEntryPoint
+import tech.auricvex.vexlock.core.ui.theme.VexLockTheme
 
+/**
+ * The single activity. Phase 2: hosts the [VexLockNavHost] over all
+ * 42 spec screens; every screen is fake data, no vault is opened.
+ *
+ * Start destination: First Launch, unless the launch intent carries
+ * the optional `"vexlock.destination"` extra — the notification-tap
+ * stub (see [NavEdges.startDestinationFor]): a pairing / conflict /
+ * revoke notification starts at Unlock, and Phase 4 navigates on to
+ * the notification's target after unlock. No notification handling
+ * is built in Phase 2.
+ */
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -20,24 +28,21 @@ class MainActivity : ComponentActivity() {
             WindowManager.LayoutParams.FLAG_SECURE,
             WindowManager.LayoutParams.FLAG_SECURE,
         )
+        val startDestination =
+            NavEdges.startDestinationFor(intent.getStringExtra(EXTRA_DESTINATION))
         setContent {
-            MaterialTheme {
-                VexLockPlaceholder()
+            VexLockTheme {
+                val navController = rememberNavController()
+                VexLockNavHost(
+                    navController = navController,
+                    startDestination = startDestination,
+                )
             }
         }
     }
-}
 
-// Temporary placeholder until the NavHost lands in a later wave.
-// @Composable functions use PascalCase by Compose convention; ktlint 1.5
-// function-naming flags them, so this one is suppressed, not renamed.
-@Suppress("ktlint:standard:function-naming")
-@Composable
-fun VexLockPlaceholder() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text("VexLock", style = MaterialTheme.typography.headlineMedium)
+    companion object {
+        /** Optional launch-intent extra: "pairing" | "conflict" | "revoke". */
+        const val EXTRA_DESTINATION: String = "vexlock.destination"
     }
 }

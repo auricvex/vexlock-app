@@ -10,4 +10,4 @@
 - [ ] `CHANGELOG.md` updated
 - [ ] Bindings regenerated from the same UniFFI version (Cargo.lock) when the Rust API changed — never hand-edit generated Kotlin
 - [ ] 16K alignment check passes when the native build changed
-- [ ] Emulator smoke test run when the FFI surface changed (`:sample:connectedDebugAndroidTest`)
+- [ ] Emulator smoke test run when the FFI surface changed (`:app:connectedDebugAndroidTest`; `:core:data:connectedDebugAndroidTest` for the Room plaintext check)
