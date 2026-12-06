@@ -28,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -69,6 +70,96 @@ fun VaultTextField(
                 MaterialTheme.typography.bodyLarge
             },
     )
+}
+
+/**
+ * One grouped container for a set of [GroupedField]s (Stitch 25 / 39
+ * card form): a single surface-container-low card with an
+ * outline-variant border and 16dp padding.
+ */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+fun GroupedCard(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = VexLockShapes.card,
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content,
+        )
+    }
+}
+
+/**
+ * One field in a grouped container (Stitch 25 / 39): a small
+ * uppercase label above a filled input box — not a floating-label
+ * outlined box with an in-field placeholder. [placeholder] renders
+ * only as faint hint text inside the box.
+ */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+fun GroupedField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String? = null,
+    mono: Boolean = false,
+    singleLine: Boolean = true,
+    minLines: Int = 1,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    trailingIcon: (@Composable () -> Unit)? = null,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = label.uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = singleLine,
+            minLines = minLines,
+            visualTransformation = visualTransformation,
+            keyboardOptions = keyboardOptions,
+            trailingIcon = trailingIcon,
+            placeholder =
+                if (placeholder != null) {
+                    { Text(placeholder) }
+                } else {
+                    null
+                },
+            textStyle =
+                if (mono) {
+                    VexLockMonoTypography.medium
+                } else {
+                    MaterialTheme.typography.bodyLarge
+                },
+            colors =
+                OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                ),
+        )
+    }
 }
 
 /**

@@ -10,10 +10,13 @@ class AddCardViewModelTest {
     private val viewModel = AddCardViewModel()
 
     @Test
-    fun initialState_hasAnEmptyForm() {
+    fun initialState_isPrefilledWithTheStitchExample() {
         val form = viewModel.uiState.value.form
-        assertEquals("", form.title)
-        assertEquals("", form.cardNumber)
+        assertEquals("Sapphire Visa", form.title)
+        assertEquals("Samira Patel", form.cardholderName)
+        assertEquals("4532  8910  4421  8824", form.cardNumber)
+        assertEquals("09 / 29", form.expiry)
+        assertEquals("842", form.cvv)
         assertFalse(form.favourite)
         assertFalse(viewModel.uiState.value.saved)
     }
@@ -34,13 +37,16 @@ class AddCardViewModelTest {
     }
 
     @Test
-    fun save_requiresATitle() {
-        viewModel.onSave()
-        assertFalse(viewModel.uiState.value.saved)
-
-        viewModel.onFieldChange(CardField.TITLE, "Sapphire Visa")
+    fun save_succeedsWithThePrefilledTitle() {
         viewModel.onSave()
         assertTrue(viewModel.uiState.value.saved)
+    }
+
+    @Test
+    fun save_requiresATitle() {
+        viewModel.onFieldChange(CardField.TITLE, "")
+        viewModel.onSave()
+        assertFalse(viewModel.uiState.value.saved)
     }
 
     @Test
