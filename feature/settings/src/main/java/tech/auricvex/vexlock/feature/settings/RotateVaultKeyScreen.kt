@@ -1,5 +1,6 @@
 package tech.auricvex.vexlock.feature.settings
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.EnhancedEncryption
@@ -8,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
@@ -35,9 +37,11 @@ fun RotateVaultKeyScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         WarningCard(
+            title = "Other devices need to unlock once",
             text =
-                "Other devices need to unlock once. Other devices will ask for your " +
-                    "master password once, and fingerprint needs to be set up again on each device.",
+                "Other devices will ask for your master password once, and fingerprint needs " +
+                    "to be set up again on each device.",
+            tone = WarningTone.Warning,
         )
         SettingsSectionTitle(text = "What happens to your backups")
         SettingsRow(
@@ -55,6 +59,7 @@ fun RotateVaultKeyScreen(
         VexPrimaryButton(
             text = "Continue",
             onClick = { onNavigate(SettingsDestinations.ROTATE_VAULT_KEY_CODE_CHOICE) },
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

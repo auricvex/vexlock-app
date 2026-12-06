@@ -1,6 +1,11 @@
 package tech.auricvex.vexlock.feature.settings
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -20,17 +26,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import tech.auricvex.vexlock.core.ui.theme.LocalVexLockSemanticColors
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
 // function-naming flags them, so these are suppressed, not renamed.
@@ -158,13 +165,52 @@ internal fun InfoCard(text: String) {
     }
 }
 
-/** Warning banner card, using the design-system warning colours. */
+/** Which semantic tone a warning banner uses. */
+internal enum class WarningTone {
+    /** Destructive consequence (screen 16: the old code stops working). */
+    Error,
+
+    /** Advisory warning (screen 21: other devices need to unlock once). */
+    Warning,
+}
+
+/**
+ * Warning banner card. [tone] picks the semantic colours: [WarningTone.Error]
+ * is the red error container (screen 16), [WarningTone.Warning] the amber
+ * warning container (screen 21). An optional [title] renders as a separate
+ * bold heading above the body, as the Stitch designs do — the heading must
+ * never be folded into the body copy.
+ */
 @Suppress("ktlint:standard:function-naming")
 @Composable
-internal fun WarningCard(text: String) {
+internal fun WarningCard(
+    text: String,
+    title: String? = null,
+    tone: WarningTone = WarningTone.Error,
+) {
+    val semanticColors = LocalVexLockSemanticColors.current
+    val containerColor =
+        if (tone == WarningTone.Warning) {
+            semanticColors.warningContainer
+        } else {
+            MaterialTheme.colorScheme.errorContainer
+        }
+    val contentColor =
+        if (tone == WarningTone.Warning) {
+            semanticColors.onWarningContainer
+        } else {
+            MaterialTheme.colorScheme.onErrorContainer
+        }
+    val iconTint =
+        if (tone == WarningTone.Warning) {
+            semanticColors.onWarningContainer
+        } else {
+            MaterialTheme.colorScheme.error
+        }
     Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
+        color = containerColor,
         shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -174,21 +220,38 @@ internal fun WarningCard(text: String) {
             Icon(
                 imageVector = Icons.Filled.Warning,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
+                tint = iconTint,
             )
             Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (title != null) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = contentColor,
+                    )
+                }
+                Text(
+                    text = text,
+                    style =
+                        if (title != null) {
+                            MaterialTheme.typography.bodySmall
+                        } else {
+                            MaterialTheme.typography.bodyMedium
+                        },
+                    color = contentColor,
+                )
+            }
         }
     }
 }
 
 /**
  * A selectable option card (radio behaviour). Used for code choice,
- * conflict choice, CSV format and theme selection.
+ * conflict choice, CSV format and theme selection. The Stitch designs
+ * keep a surface card for the selected option and mark it with a 2px
+ * primary border — never a solid violet fill — with a hollow-ring
+ * radio dot; the unselected card has a 1px outline-variant border.
  */
 @Suppress("ktlint:standard:function-naming")
 @Composable
@@ -200,13 +263,14 @@ internal fun SelectionCard(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        color =
-            if (selected) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceContainer
-            },
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(16.dp),
+        border =
+            if (selected) {
+                BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+            } else {
+                BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            },
         modifier = modifier.fillMaxWidth(),
         onClick = onClick,
     ) {
@@ -218,7 +282,7 @@ internal fun SelectionCard(
                     .heightIn(min = 56.dp)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            RadioButton(selected = selected, onClick = onClick)
+            SelectionRadioDot(selected = selected)
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = title, style = MaterialTheme.typography.titleMedium)
@@ -230,6 +294,35 @@ internal fun SelectionCard(
             }
         }
     }
+}
+
+/** Hollow-ring radio dot, as the Stitch option cards draw it. */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun SelectionRadioDot(selected: Boolean) {
+    Box(
+        modifier =
+            Modifier
+                .size(20.dp)
+                .background(
+                    color =
+                        if (selected) {
+                            MaterialTheme.colorScheme.surfaceContainerLowest
+                        } else {
+                            Color.Transparent
+                        },
+                    shape = CircleShape,
+                ).border(
+                    width = if (selected) 4.dp else 2.dp,
+                    color =
+                        if (selected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.outline
+                        },
+                    shape = CircleShape,
+                ),
+    )
 }
 
 /** Password field with a show/hide toggle. */

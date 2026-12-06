@@ -25,8 +25,9 @@ import tech.auricvex.vexlock.core.ui.theme.VexLockShapes
  * Primary CTA: filled, 12dp corners, 48dp minimum touch target.
  * Full-width everywhere the Stitch design makes it full-width
  * (pass `Modifier.fillMaxWidth()`); content-width where the design
- * does not (screen 06 "Add your first login"). An optional leading
- * [icon] (screen 06's add icon) renders before the label.
+ * does not (screen 06 "Add your first login", screen 09 "Done").
+ * An optional leading [icon] (screen 06's add icon, screen 17's QR
+ * icon) renders before the label.
  */
 @Suppress("ktlint:standard:function-naming")
 @Composable
@@ -56,7 +57,11 @@ fun VexPrimaryButton(
     }
 }
 
-/** Secondary action: outlined, same size and corners as primary. */
+/**
+ * Secondary action: outlined, same size and corners as primary.
+ * An optional leading [icon] (screen 17's copy icon) renders before
+ * the label.
+ */
 @Suppress("ktlint:standard:function-naming")
 @Composable
 fun VexSecondaryButton(
@@ -64,6 +69,7 @@ fun VexSecondaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    icon: ImageVector? = null,
 ) {
     OutlinedButton(
         onClick = onClick,
@@ -72,6 +78,14 @@ fun VexSecondaryButton(
         shape = VexLockShapes.button,
         contentPadding = PaddingValues(horizontal = 16.dp),
     ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+        }
         Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }

@@ -1,5 +1,6 @@
 package tech.auricvex.vexlock.feature.settings
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Lock
@@ -8,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
@@ -38,9 +40,10 @@ fun RotateRecoveryCodeScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         WarningCard(
+            title = "Your old 24-word code stops working",
             text =
-                "Your old 24-word code stops working. Any paper copy or encrypted QR " +
-                    "of your previous 24 words will no longer unlock your vault.",
+                "Any paper copy or encrypted QR of your previous 24 words will no longer " +
+                    "unlock your vault.",
         )
         SettingsSectionTitle(text = "What happens next")
         SettingsRow(
@@ -62,11 +65,13 @@ fun RotateRecoveryCodeScreen(
             VexSecondaryButton(
                 text = "View my new code",
                 onClick = { onNavigate(SettingsDestinations.SHOW_RECOVERY_CODE) },
+                modifier = Modifier.fillMaxWidth(),
             )
         } else {
             VexPrimaryButton(
                 text = "Generate new recovery code",
                 onClick = viewModel::onGenerateNewCode,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }

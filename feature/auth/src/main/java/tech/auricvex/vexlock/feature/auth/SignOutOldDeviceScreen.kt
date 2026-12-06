@@ -1,24 +1,35 @@
 package tech.auricvex.vexlock.feature.auth
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Smartphone
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -29,7 +40,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
-import tech.auricvex.vexlock.core.ui.components.VexSecondaryButton
+import tech.auricvex.vexlock.core.ui.theme.VexLockShapes
+import tech.auricvex.vexlock.core.ui.theme.VexViolet
 import javax.inject.Inject
 
 // @Composable functions use PascalCase by Compose convention; ktlint 1.5
@@ -109,7 +121,10 @@ private fun OldDeviceCard(
     name: String,
     lastActive: String,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
         Row(
             modifier =
                 Modifier
@@ -117,11 +132,23 @@ private fun OldDeviceCard(
                     .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = Icons.Filled.Smartphone,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-            )
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .size(48.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            shape = RoundedCornerShape(12.dp),
+                        ),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Smartphone,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
             Spacer(modifier = Modifier.width(12.dp))
             Column {
                 Text(text = name, style = MaterialTheme.typography.titleMedium)
@@ -155,15 +182,58 @@ private fun SignOutActions(
             modifier = Modifier.fillMaxWidth(),
         )
     } else {
-        VexPrimaryButton(
-            text = "Sign out old device",
-            onClick = viewModel::onSignOutOldDevice,
+        // The design hardcodes saturated brand violet #6D28D9 for the
+        // primary here (not the theme dark primary), and "Keep it signed
+        // in" is a plain text button, not a full-width outlined one.
+        Column(
             modifier = Modifier.fillMaxWidth(),
-        )
-        VexSecondaryButton(
-            text = "Keep it signed in",
-            onClick = viewModel::onKeepSignedIn,
-            modifier = Modifier.fillMaxWidth(),
-        )
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            BrandVioletButton(
+                text = "Sign out old device",
+                onClick = viewModel::onSignOutOldDevice,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            TextButton(
+                onClick = viewModel::onKeepSignedIn,
+                modifier = Modifier.height(44.dp),
+            ) {
+                Text(
+                    text = "Keep it signed in",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Primary CTA in saturated brand violet #6D28D9 with white text.
+ * Only screen 42 hardcodes this colour (not the theme dark primary),
+ * so it lives here instead of growing a sixth parameter on the shared
+ * [VexPrimaryButton] (detekt LongParameterList caps it at five).
+ * Same metrics as the shared primary: 48dp, 12dp corners, labelLarge.
+ */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun BrandVioletButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.height(48.dp),
+        shape = VexLockShapes.button,
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = VexViolet,
+                contentColor = Color.White,
+            ),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+    ) {
+        Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }
