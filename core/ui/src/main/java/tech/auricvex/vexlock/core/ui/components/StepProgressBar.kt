@@ -29,8 +29,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun StepProgressBar(
     currentStep: Int,
-    totalSteps: Int = 2,
     modifier: Modifier = Modifier,
+    totalSteps: Int = 2,
 ) {
     val done = currentStep.coerceIn(0, totalSteps)
     Row(

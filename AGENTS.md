@@ -254,6 +254,28 @@ Stitch designs; 01/04/05/07/08+ untouched (later waves own them).
 - Home rows carry no TOTP countdown (Stitch 02 shows none); the
   countdown lives on the detail TOTP card only.
 
+### Detekt / ktlint fixes (post-review, same wave)
+
+- `PasswordStrength` and `BottomPillDestination` live in their
+  own files (`PasswordStrength.kt`, `BottomPillDestination.kt`)
+  — detekt MatchingDeclarationName forbids two top-level
+  declarations sharing a file name.
+- `VexIconButton` hardcodes its 40dp size and `DetailRow`
+  carries its own 16dp/12dp padding: both stay at 5 params
+  (detekt LongParameterList flags 6). `DetailGroup` dividers
+  therefore stay edge to edge; the Expiry/CVV row gives each
+  half its own padding instead of relying on the group's.
+- Long composables are split into focused helpers
+  (`SetupBannerHeader`/`SetupBannerFooter`,
+  `VaultHomeContent`, `LoginFieldsGroup`/`PasskeyCard`,
+  `ItemDetailBody`) — detekt LongMethod is 60 lines.
+- `VaultItemRow` rows are `Modifier.clickable` — the bare
+  Row lost its tap when the per-row Card was removed, and
+  detekt flagged the then-unused `onClick`.
+- ktlint 14.2.0 import ordering is plain ASCII sort; the
+  home-screen splitter left double blank lines — both fixed
+  here, watch for them in later waves' splits.
+
 ### Primary-button audit (2026-12-06)
 
 Convention: full-width everywhere the design makes it full-width.
