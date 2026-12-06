@@ -9,10 +9,14 @@ import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -72,34 +76,16 @@ fun BiometricChangedScreen(
     viewModel: BiometricChangedViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    // Stitch 41's "Use master password instead" link focuses the
+    // password field; it sits directly below Continue.
+    val passwordFocus = remember { FocusRequester() }
     VexLockScaffold(title = "Unlock with password", modifier = modifier) {
-        Icon(
-            imageVector = Icons.Filled.WarningAmber,
-            contentDescription = null,
-            modifier = Modifier.size(48.dp),
-            tint = MaterialTheme.colorScheme.primary,
-        )
-        Text(
-            text = "Your fingerprint changed",
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Text(
-            text = "Use your master password to unlock, then set up fingerprint again.",
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        BiometricChangedHeader()
         if (!uiState.unlocked) {
-            VexPasswordField(
-                value = uiState.password,
-                onValueChange = viewModel::onPasswordChange,
-                label = "Master password",
-                visible = uiState.passwordVisible,
-                onToggleVisibility = viewModel::onTogglePasswordVisibility,
-            )
-            VexPrimaryButton(
-                text = "Continue",
-                onClick = viewModel::onContinueClicked,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = uiState.password.isNotEmpty(),
+            BiometricChangedPasswordForm(
+                uiState = uiState,
+                viewModel = viewModel,
+                passwordFocus = passwordFocus,
             )
         }
         if (uiState.unlocked && !uiState.fingerprintReEnrolled) {
@@ -127,5 +113,65 @@ fun BiometricChangedScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+    }
+}
+
+/** Warning icon + "Your fingerprint changed" headline and subtitle. */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun BiometricChangedHeader() {
+    Icon(
+        imageVector = Icons.Filled.WarningAmber,
+        contentDescription = null,
+        modifier = Modifier.size(48.dp),
+        tint = MaterialTheme.colorScheme.primary,
+    )
+    Text(
+        text = "Your fingerprint changed",
+        style = MaterialTheme.typography.headlineMedium,
+    )
+    Text(
+        text = "Use your master password to unlock, then set up fingerprint again.",
+        style = MaterialTheme.typography.bodyLarge,
+    )
+}
+
+/**
+ * Locked-state form: password field, Continue, and the
+ * "Use master password instead" link below it (Stitch 41's link
+ * focuses the password field).
+ */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun BiometricChangedPasswordForm(
+    uiState: BiometricChangedUiState,
+    viewModel: BiometricChangedViewModel,
+    passwordFocus: FocusRequester,
+) {
+    VexPasswordField(
+        value = uiState.password,
+        onValueChange = viewModel::onPasswordChange,
+        label = "Master password",
+        visible = uiState.passwordVisible,
+        onToggleVisibility = viewModel::onTogglePasswordVisibility,
+        modifier = Modifier.focusRequester(passwordFocus),
+    )
+    VexPrimaryButton(
+        text = "Continue",
+        onClick = viewModel::onContinueClicked,
+        modifier = Modifier.fillMaxWidth(),
+        enabled = uiState.password.isNotEmpty(),
+    )
+    TextButton(
+        onClick = { passwordFocus.requestFocus() },
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(40.dp),
+    ) {
+        Text(
+            text = "Use master password instead",
+            style = MaterialTheme.typography.labelMedium,
+        )
     }
 }

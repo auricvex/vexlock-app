@@ -1,10 +1,15 @@
 package tech.auricvex.vexlock.feature.auth
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.QrCodeScanner
@@ -17,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -25,7 +31,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
 import tech.auricvex.vexlock.core.ui.components.VexSecondaryButton
 import javax.inject.Inject
@@ -58,18 +63,98 @@ fun FirstLaunchScreen(
     viewModel: FirstLaunchViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    VexLockScaffold(title = "VexLock", modifier = modifier) {
-        Text(
-            text = "Your passwords, kept private",
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Text(
-            text =
-                "Encrypted on your phone before anything syncs. " +
-                    "No tracking, no ads, and you hold the only key.",
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
+    // Stitch 04 has no top bar: everything is centred vertically with
+    // the trust line pinned as a footer. The main column scrolls on
+    // short screens.
+    AuthBackground(modifier = modifier) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp, vertical = 32.dp),
+        ) {
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
+            ) {
+                FirstLaunchHero()
+                FirstLaunchActions(
+                    uiState = uiState,
+                    onNavigate = onNavigate,
+                    onRestoreClicked = viewModel::onRestoreClicked,
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 20.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.VerifiedUser,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = "End-to-end encrypted · Zero-knowledge sync",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+/** Logo tile + "Your passwords, kept private" headline (Stitch 04). */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun FirstLaunchHero() {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        VexLockLogoTile()
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = "Your passwords, kept private",
+                style = MaterialTheme.typography.headlineLarge,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text =
+                    "Encrypted on your phone before anything syncs. " +
+                        "No tracking, no ads, and you hold the only key.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = 280.dp),
+            )
+        }
+    }
+}
+
+/** Create / Restore buttons, plus the restore-method cards on demand. */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun FirstLaunchActions(
+    uiState: FirstLaunchUiState,
+    onNavigate: (String) -> Unit,
+    onRestoreClicked: () -> Unit,
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         VexPrimaryButton(
             text = "Create a new vault",
             onClick = { onNavigate(AuthDestinations.SETUP_MASTER_PASSWORD) },
@@ -77,7 +162,7 @@ fun FirstLaunchScreen(
         )
         VexSecondaryButton(
             text = "Restore an existing vault",
-            onClick = viewModel::onRestoreClicked,
+            onClick = onRestoreClicked,
             modifier = Modifier.fillMaxWidth(),
         )
         if (uiState.showRestoreMethods) {
@@ -92,20 +177,6 @@ fun FirstLaunchScreen(
                 subtitle = "Scan a code on your old phone to move your vault over.",
                 icon = Icons.Filled.QrCodeScanner,
                 onClick = { onNavigate(AuthDestinations.PAIRING_QR) },
-            )
-        }
-        Spacer(modifier = Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = Icons.Filled.VerifiedUser,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = "End-to-end encrypted · Zero-knowledge sync",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

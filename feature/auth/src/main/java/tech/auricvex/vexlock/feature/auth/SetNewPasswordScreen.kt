@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import tech.auricvex.vexlock.core.ui.components.PasswordStrength
+import tech.auricvex.vexlock.core.ui.components.PasswordStrengthIndicator
 import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
 import javax.inject.Inject
@@ -48,6 +50,20 @@ data class SetNewPasswordUiState(
                 !isLongEnough -> "Too short"
                 password.length >= 20 -> "Strong"
                 else -> "Good"
+            }
+
+    /**
+     * Strength for the shared [PasswordStrengthIndicator]: null while
+     * nothing is typed, so the bar only appears once typing starts
+     * (Stitch 12 shows "Strong" under a filled password field).
+     */
+    val strength: PasswordStrength?
+        get() =
+            when {
+                password.isEmpty() -> null
+                !isLongEnough -> PasswordStrength.WEAK
+                password.length >= 20 -> PasswordStrength.STRONG
+                else -> PasswordStrength.MEDIUM
             }
 }
 
@@ -145,17 +161,8 @@ private fun NewPasswordFields(
         visible = uiState.passwordVisible,
         onToggleVisibility = onTogglePasswordVisibility,
     )
-    if (uiState.strengthLabel.isNotEmpty()) {
-        Text(
-            text = uiState.strengthLabel,
-            style = MaterialTheme.typography.bodyMedium,
-            color =
-                if (uiState.isLongEnough) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.error
-                },
-        )
+    uiState.strength?.let { strength ->
+        PasswordStrengthIndicator(strength = strength)
     }
     VexPasswordField(
         value = uiState.confirmPassword,

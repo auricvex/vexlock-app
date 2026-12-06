@@ -1,20 +1,22 @@
 package tech.auricvex.vexlock.feature.auth
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -24,7 +26,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import tech.auricvex.vexlock.core.ui.components.VexLockScaffold
+import tech.auricvex.vexlock.core.ui.components.PasswordStrength
+import tech.auricvex.vexlock.core.ui.components.PasswordStrengthIndicator
 import tech.auricvex.vexlock.core.ui.components.VexPrimaryButton
 import javax.inject.Inject
 
@@ -54,6 +57,20 @@ data class CreateMasterPasswordUiState(
                 !isLongEnough -> "Too short"
                 password.length >= 20 -> "Strong"
                 else -> "Good"
+            }
+
+    /**
+     * Strength for the shared [PasswordStrengthIndicator]: null while
+     * nothing is typed, so the bar only appears once typing starts
+     * (Stitch 24 shows it under a filled password field).
+     */
+    val strength: PasswordStrength?
+        get() =
+            when {
+                password.isEmpty() -> null
+                !isLongEnough -> PasswordStrength.WEAK
+                password.length >= 20 -> PasswordStrength.STRONG
+                else -> PasswordStrength.MEDIUM
             }
 }
 
@@ -100,45 +117,108 @@ fun CreateMasterPasswordScreen(
             onNavigate(AuthDestinations.SETUP_RECOVERY_CODE)
         }
     }
-    VexLockScaffold(
-        title = "Create your master password",
-        modifier = modifier,
-        onNavigateUp = { onNavigate(AuthDestinations.FIRST_LAUNCH) },
-    ) {
-        Text(text = "Step 1 of 2", style = MaterialTheme.typography.labelLarge)
+    // Stitch 24: back / "Step 1 of 2" header, a two-segment progress
+    // bar (first filled), the in-body headline, the password card
+    // (fields, strength bar, info note inside), and a pinned
+    // full-width Continue, disabled while the fields are empty.
+    AuthBackground(modifier = modifier) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            SetupHeader(
+                stepText = "Step 1 of 2",
+                currentStep = 1,
+                onNavigateUp = { onNavigate(AuthDestinations.FIRST_LAUNCH) },
+            )
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                CreateMasterPasswordHeadline()
+                MasterPasswordCard(
+                    uiState = uiState,
+                    onPasswordChange = viewModel::onPasswordChange,
+                    onConfirmPasswordChange = viewModel::onConfirmPasswordChange,
+                    onTogglePasswordVisibility = viewModel::onTogglePasswordVisibility,
+                    onToggleConfirmVisibility = viewModel::onToggleConfirmVisibility,
+                )
+            }
+            VexPrimaryButton(
+                text = "Continue",
+                onClick = viewModel::onContinueClicked,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = uiState.canContinue,
+            )
+        }
+    }
+}
+
+/**
+ * In-body headline (Stitch 24): "Create your master password" lives
+ * in the body, not in the app bar.
+ */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun CreateMasterPasswordHeadline() {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = "Create your master password",
+            style = MaterialTheme.typography.headlineLarge,
+        )
         Text(
             text = "This unlocks your vault. Only you know it — there is no reset.",
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        MasterPasswordFields(
-            uiState = uiState,
-            onPasswordChange = viewModel::onPasswordChange,
-            onConfirmPasswordChange = viewModel::onConfirmPasswordChange,
-            onTogglePasswordVisibility = viewModel::onTogglePasswordVisibility,
-            onToggleConfirmVisibility = viewModel::onToggleConfirmVisibility,
-        )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = Icons.Filled.Info,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+    }
+}
+
+/**
+ * Password card (Stitch 24): the two fields with the strength bar
+ * under the first, and the minimum-length info note inside the card.
+ */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+private fun MasterPasswordCard(
+    uiState: CreateMasterPasswordUiState,
+    onPasswordChange: (String) -> Unit,
+    onConfirmPasswordChange: (String) -> Unit,
+    onTogglePasswordVisibility: () -> Unit,
+    onToggleConfirmVisibility: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            MasterPasswordFields(
+                uiState = uiState,
+                onPasswordChange = onPasswordChange,
+                onConfirmPasswordChange = onConfirmPasswordChange,
+                onTogglePasswordVisibility = onTogglePasswordVisibility,
+                onToggleConfirmVisibility = onToggleConfirmVisibility,
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
+            AuthInfoNote(
                 text =
                     "Minimum 12 characters. A passphrase of 4 or more random " +
                         "words is easiest to remember and hardest to crack.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(modifier = Modifier.height(8.dp))
-        VexPrimaryButton(
-            text = "Continue",
-            onClick = viewModel::onContinueClicked,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = uiState.canContinue,
-        )
     }
 }
 
@@ -151,37 +231,34 @@ private fun MasterPasswordFields(
     onTogglePasswordVisibility: () -> Unit,
     onToggleConfirmVisibility: () -> Unit,
 ) {
-    VexPasswordField(
-        value = uiState.password,
-        onValueChange = onPasswordChange,
-        label = "Master password",
-        visible = uiState.passwordVisible,
-        onToggleVisibility = onTogglePasswordVisibility,
-    )
-    if (uiState.strengthLabel.isNotEmpty()) {
-        Text(
-            text = uiState.strengthLabel,
-            style = MaterialTheme.typography.bodyMedium,
-            color =
-                if (uiState.isLongEnough) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.error
-                },
-        )
-    }
-    VexPasswordField(
-        value = uiState.confirmPassword,
-        onValueChange = onConfirmPasswordChange,
-        label = "Confirm master password",
-        visible = uiState.confirmVisible,
-        onToggleVisibility = onToggleConfirmVisibility,
-    )
-    if (uiState.confirmPassword.isNotEmpty() && !uiState.passwordsMatch) {
-        Text(
-            text = "Passwords don’t match",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            VexPasswordField(
+                value = uiState.password,
+                onValueChange = onPasswordChange,
+                label = "Master password",
+                visible = uiState.passwordVisible,
+                onToggleVisibility = onTogglePasswordVisibility,
+            )
+            uiState.strength?.let { strength ->
+                PasswordStrengthIndicator(strength = strength)
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            VexPasswordField(
+                value = uiState.confirmPassword,
+                onValueChange = onConfirmPasswordChange,
+                label = "Confirm master password",
+                visible = uiState.confirmVisible,
+                onToggleVisibility = onToggleConfirmVisibility,
+            )
+            if (uiState.confirmPassword.isNotEmpty() && !uiState.passwordsMatch) {
+                Text(
+                    text = "Passwords don’t match",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
     }
 }
